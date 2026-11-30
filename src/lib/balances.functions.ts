@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const listExchangeBalances = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ exchange_account_id: z.string().uuid().optional() }).parse(d ?? {}),
   )
   .handler(async ({ data, context }) => {
@@ -96,7 +96,7 @@ async function performSync(opts: {
 
 export const syncExchangeBalance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ exchange_account_id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ exchange_account_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     // Sensitive credential columns are not SELECT-grantable to the client role;
     // read them server-side with the service-role client, scoped by user_id.

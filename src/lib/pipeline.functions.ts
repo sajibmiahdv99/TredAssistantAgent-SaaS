@@ -451,7 +451,7 @@ export async function ingestSignalForSource(
 // Admin/testing helper: run the pipeline against arbitrary text.
 export const runIngestForText = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { text: string; sourceId?: string | null }) =>
+  .validator((input: { text: string; sourceId?: string | null }) =>
     z
       .object({
         text: z.string().min(1).max(8000),
@@ -698,7 +698,7 @@ export async function ingestSignalForPersonalChannel(
 // captured channel message into the pipeline.
 export const ingestPersonalChannelSignal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { channelId: string; text: string }) =>
+  .validator((input: { channelId: string; text: string }) =>
     z.object({ channelId: z.string().uuid(), text: z.string().min(1).max(8000) }).parse(input),
   )
   .handler(async ({ data, context }) => {

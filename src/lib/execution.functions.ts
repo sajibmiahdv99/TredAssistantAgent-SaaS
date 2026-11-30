@@ -13,7 +13,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const claimQueuedOrders = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { limit?: number }) =>
+  .validator((input: { limit?: number }) =>
     z.object({ limit: z.number().int().min(1).max(50).default(10) }).parse(input ?? {}),
   )
   .handler(async ({ data, context }) => {
@@ -63,7 +63,7 @@ export const claimQueuedOrders = createServerFn({ method: "POST" })
 
 export const reportExecution = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         orderId: z.string().uuid(),
@@ -165,7 +165,7 @@ export const reportExecution = createServerFn({ method: "POST" })
 
 export const cancelOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ orderId: z.string().uuid() }).parse(input))
+  .validator((input) => z.object({ orderId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: row, error: lErr } = await context.supabase
       .from("orders")
@@ -219,7 +219,7 @@ export const cancelOrder = createServerFn({ method: "POST" })
 
 export const modifyOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         orderId: z.string().uuid(),
@@ -266,7 +266,7 @@ export const modifyOrder = createServerFn({ method: "POST" })
 
 export const setTrailingStop = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         orderId: z.string().uuid(),
@@ -303,7 +303,7 @@ export const setTrailingStop = createServerFn({ method: "POST" })
 // Worker reads tp_levels in order and closes each slice when price hits it.
 export const setPartialTakeProfits = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         orderId: z.string().uuid(),
@@ -344,7 +344,7 @@ export const setPartialTakeProfits = createServerFn({ method: "POST" })
 
 export const listOrderEvents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ orderId: z.string().uuid() }).parse(input))
+  .validator((input) => z.object({ orderId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("order_events")
