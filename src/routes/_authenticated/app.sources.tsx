@@ -106,7 +106,11 @@ export const Route = createFileRoute("/_authenticated/app/sources")({
       context.queryClient.ensureQueryData(tgAcctOpts),
     ]),
   component: Page,
-  errorComponent: ({ error }) => <p className="text-sm text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => (
+    <p className="text-sm text-destructive">
+      {error instanceof Error ? error.message : String(error)}
+    </p>
+  ),
   notFoundComponent: () => <p>Not found.</p>,
 });
 
@@ -885,7 +889,7 @@ function Page() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Webhook className="h-4 w-4 text-primary" />
                       <p className="font-medium truncate">{c.name}</p>
-                      <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                      <span className="rounded-md bg-primary/10 px-0.5 text-xs text-primary">
                         Webhook
                       </span>
                       {c.is_signal_source && (
