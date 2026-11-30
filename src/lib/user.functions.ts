@@ -322,7 +322,7 @@ async function markAccountActive(
 // ============ QR / approve-based Telegram login ============
 export const startTelegramQrLogin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) => z.object({ label: z.string().trim().min(1).max(64) }).parse(d))
+  .validator((d) => z.object({ label: z.string().min(1).max(64) }).parse(d))
   .handler(async ({ data, context }) => {
     const { startQrLogin, friendlyTelegramError } = await import("@/lib/telegram/mtproto.server");
     // Authentication above fixes the owner; credentials stay server-only.
