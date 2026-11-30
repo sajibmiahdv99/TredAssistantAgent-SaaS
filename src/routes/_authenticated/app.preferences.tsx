@@ -45,7 +45,11 @@ export const Route = createFileRoute("/_authenticated/app/preferences")({
     ]);
   },
   component: PreferencesPage,
-  errorComponent: ({ error }) => <p className="text-sm text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => (
+    <p className="text-sm text-destructive">
+      {error instanceof Error ? error.message : String(error)}
+    </p>
+  ),
   notFoundComponent: () => <p>Not found.</p>,
 });
 
@@ -435,6 +439,7 @@ function OrderBehaviorTab() {
             onCheckedChange={(v) => setForm({ ...form, trailing_sl_enabled: v })}
           />
         </div>
+
       </div>
 
       <Button onClick={() => save.mutate()} disabled={save.isPending}>
