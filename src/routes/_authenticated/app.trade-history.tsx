@@ -240,7 +240,6 @@ function Page() {
               ))}
             </TableBody>
           </Table>
-
         </div>
       )}
     </>
