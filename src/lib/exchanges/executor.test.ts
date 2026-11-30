@@ -237,3 +237,123 @@ describe("binancePlace (mocked REST)", () => {
     ).resolves.toBeNull();
   });
 });
+
+function mockJson(body: unknown, ok = true, status = 200): Response {
+  return {
+    ok,
+    status,
+    text: async () => JSON.stringify(body),
+  } as unknown as Response;
+}
+
+describe("kucoin/mexc client-id recovery (mocked REST)", () => {
+  beforeEach(() => __clearInstrumentCaches());
+  afterEach(() => vi.unstubAllGlobals());
+
+  const creds = { apiKey: "k", apiSecret: "s", passphrase: "p" };
+
+  it("kucoin: recovers a filled order by clientOid", async () => {
+    const calls: FetchCall[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, method: init?.method ?? "GET" });
+        if (url.includes("/api/v1/orders/byClientOid")) {
+          return mockJson({
+            code: "200000",
+            data: { id: "kc-1", status: "done", dealSize: "2" },
+          });
+        }
+        throw new Error(`unexpected fetch: ${url}`);
+      }),
+    );
+    const r = await fetchExchangeOrderByClientId("kucoin", creds, "BTCUSDT", "order-kc-1");
+    expect(r?.exchangeOrderId).toBe("kc-1");
+    expect(r?.status).toBe("filled");
+    expect(r?.filledQuantity).toBe(2);
+    expect(calls[0].url).toContain(
+      "/api/v1/orders/byClientOid?clientOid=order-kc-1",
+    );
+  });
+
+  it("kucoin: returns null when the clientOid does not exist", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        mockJson({ code: "400100", msg: "order not exist" }, true, 200),
+      ),
+    );
+    await expect(
+      fetchExchangeOrderByClientId("kucoin", creds, "BTCUSDT", "missing-1"),
+    ).resolves.toBeNull();
+  });
+
+  it("kucoin: returns null on network/timeout errors (no throw)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("socket hangup");
+      }),
+    );
+    await expect(
+      fetchExchangeOrderByClientId("kucoin", creds, "BTCUSDT", "order-kc-2"),
+    ).resolves.toBeNull();
+  });
+
+  it("mexc: recovers a filled order by externalOid", async () => {
+    const calls: FetchCall[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, method: init?.method ?? "GET" });
+        if (url.includes("/api/v1/private/order/external/")) {
+          return mockJson({
+            success: true,
+            code: 0,
+            data: {
+              orderId: "739106551624717312",
+              state: 2,
+              dealAvgPrice: 99500.5,
+              dealVol: 3,
+            },
+          });
+        }
+        throw new Error(`unexpected fetch: ${url}`);
+      }),
+    );
+    const r = await fetchExchangeOrderByClientId("mexc", creds, "BTCUSDT", "order-mexc-1");
+    expect(r?.exchangeOrderId).toBe("739106551624717312");
+    expect(r?.status).toBe("filled");
+    expect(r?.fillPrice).toBe(99500.5);
+    expect(r?.filledQuantity).toBe(3);
+    expect(calls[0].url).toContain(
+      "/api/v1/private/order/external/BTC_USDT/order-mexc-1",
+    );
+  });
+
+  it("mexc: returns null when the externalOid does not exist", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        mockJson({ success: false, code: 2002, message: "order not exist" }),
+      ),
+    );
+    await expect(
+      fetchExchangeOrderByClientId("mexc", creds, "BTCUSDT", "missing-1"),
+    ).resolves.toBeNull();
+  });
+
+  it("mexc: returns null on network/timeout errors (no throw)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("request timeout");
+      }),
+    );
+    await expect(
+      fetchExchangeOrderByClientId("mexc", creds, "BTCUSDT", "order-mexc-2"),
+    ).resolves.toBeNull();
+  });
+});

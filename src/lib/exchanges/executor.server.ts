@@ -1007,6 +1007,40 @@ async function kcFetch(
   };
 }
 
+// Recovery lookup by clientOid. Official futures endpoint:
+// GET /api/v1/orders/byClientOid?clientOid=<id> (same shape as GET /api/v1/orders/{id}).
+// Throws when the order is not there — the caller maps that to null.
+async function kcFetchByClientId(
+  creds: ExchangeCreds,
+  _symbol: string,
+  clientOrderId: string,
+): Promise<PlaceOrderResult> {
+  const coid = clientOrderIdFor("kucoin", clientOrderId);
+  const data = (await kcRequest(
+    creds,
+    "GET",
+    `/api/v1/orders/byClientOid?clientOid=${encodeURIComponent(coid)}`,
+  )) as {
+    id: string;
+    status: string;
+    dealValue?: string;
+    dealSize?: string;
+  } | null;
+  if (!data || !data.id) throw new Error("kucoin: order not found by clientOid");
+  const stMap: Record<string, PlaceOrderResult["status"]> = {
+    done: "filled",
+    open: "open",
+    active: "open",
+    cancelled: "rejected",
+  };
+  return {
+    exchangeOrderId: data.id,
+    status: stMap[data.status] ?? "open",
+    filledQuantity: data.dealSize ? Number(data.dealSize) : undefined,
+    raw: data,
+  };
+}
+
 async function kcValidate(creds: ExchangeCreds): Promise<ValidationResult> {
   try {
     await kcRequest(creds, "GET", "/api/v1/account-overview?currency=USDT");
@@ -1181,6 +1215,44 @@ async function mexcFetch(
     status: stMap[data.state] ?? "open",
     fillPrice: data.avgPrice ?? undefined,
     filledQuantity: data.filledVolume ?? undefined,
+    raw: data,
+  };
+}
+
+// Recovery lookup by externalOid. Official futures endpoint:
+// GET /api/v1/private/order/external/{symbol}/{external_oid}
+// Throws when the order is not there — the caller maps that to null.
+async function mexcFetchByClientId(
+  creds: ExchangeCreds,
+  symbol: string,
+  clientOrderId: string,
+): Promise<PlaceOrderResult> {
+  const coid = clientOrderIdFor("mexc", clientOrderId);
+  const data = (await mexcRequest(
+    creds,
+    "GET",
+    `/api/v1/private/order/external/${toExchangeSymbol("mexc", symbol)}/${coid}`,
+  )) as {
+    orderId: string;
+    state: number;
+    dealAvgPrice?: number;
+    avgPrice?: number;
+    dealVol?: number;
+    filledVolume?: number;
+  } | null;
+  if (!data || data.orderId == null) throw new Error("mexc: order not found by externalOid");
+  const stMap: Record<number, PlaceOrderResult["status"]> = {
+    2: "filled",
+    4: "partial",
+    1: "open",
+    3: "rejected",
+    5: "rejected",
+  };
+  return {
+    exchangeOrderId: String(data.orderId),
+    status: stMap[data.state] ?? "open",
+    fillPrice: data.dealAvgPrice ?? data.avgPrice ?? undefined,
+    filledQuantity: data.dealVol ?? data.filledVolume ?? undefined,
     raw: data,
   };
 }
@@ -1471,7 +1543,9 @@ export async function fetchExchangeOrderByClientId(
     if (exchangeCode === "binance") return await binanceFetchByClientId(creds, symbol, clientOrderId);
     if (exchangeCode === "bybit") return await bybitFetchByClientId(creds, symbol, clientOrderId);
     if (exchangeCode === "okx") return await okxFetchByClientId(creds, symbol, clientOrderId);
-    return null; // kucoin/mexc/paper/bridge: no safe client-id lookup
+    if (exchangeCode === "kucoin") return await kcFetchByClientId(creds, symbol, clientOrderId);
+    if (exchangeCode === "mexc") return await mexcFetchByClientId(creds, symbol, clientOrderId);
+    return null; // paper/bridge: no safe client-id lookup
   } catch {
     return null; // "not found" and lookup errors both mean: not recoverable
   }
