@@ -52,9 +52,9 @@ TradingView/webhooks ─► /api/public/hooks/webhook-signal/:token ──┘
 - **Symbol mapping**: unified `BTCUSDT` is converted per venue
   (`BTC-USDT-SWAP`, `XBTUSDTM`, `BTC_USDT`).
 - **Timeout recovery**: a place call that fails *after* the exchange accepted
-  it is recovered by client-order-id lookup (Binance/Bybit/OKX) instead of
-  being falsely rejected; stale `dispatched` orders get the same recovery
-  attempt before the watchdog rejects them.
+  it is recovered by client-order-id lookup (Binance/Bybit/OKX/KuCoin/MEXC)
+  instead of being falsely rejected; stale `dispatched` orders get the same
+  recovery attempt before the watchdog rejects them.
 - **Protection warnings**: SL/TP attach failures are recorded as
   `execution_warning` order events — a filled but unprotected position is
   never silent.
@@ -131,3 +131,5 @@ own secrets — never shared across brands.
 - `docs/TRUST_WALLET_PAYMENT.md` — crypto billing setup
 - `docs/WHITE_LABEL.md` — re-branding checklist
 - `docs/PRE_RELEASE_CHECKLIST.md` — run this before every deploy
+- `docs/VPS_DEPLOYMENT_RUNBOOK.md` — step-by-step VPS production deployment
+  (clone, env, migrations, compose up, health checks, rollback)

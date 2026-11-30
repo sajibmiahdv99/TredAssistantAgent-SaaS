@@ -68,8 +68,19 @@ signal -> pipeline.functions.ts (parse + risk) -> orders (status='queued', idemp
   cap at 32 chars, `[A-Za-z0-9-]` only.
 - **Timeout-after-accept recovery** — placement is never auto-retried (a
   retried POST could double-place). Instead, on failure the worker looks the
-  order up by client order id (`fetchExchangeOrderByClientId`, Binance /
-  Bybit / OKX) and adopts it if the exchange has it.
+  order up by client order id (`fetchExchangeOrderByClientId`) and adopts it
+  if the exchange has it. Covered venues and their lookup endpoints:
+  Binance `GET /fapi/v1/order?origClientOrderId=…`,
+  Bybit `GET /v5/order/realtime|history?orderLinkId=…`,
+  OKX `GET /api/v5/trade/order?clOrdId=…`,
+  KuCoin futures `GET /api/v1/orders/byClientOid?clientOid=…`,
+  MEXC futures `GET /api/v1/private/order/external/{symbol}/{external_oid}`
+  (both verified against the official futures API docs/SDKs).
+- **Single-worker lease** — the production scheduler (`production-worker.ts`)
+  must hold the `worker_lease` row before any scheduled job fires; extra
+  replicas stay in standby and take over within 90s if the leader dies.
+  Startup env validation (`scripts/validate-env.mjs`) aborts the boot with
+  an explicit list when a required variable is missing or malformed.
 - **Stale-dispatched watchdog** — an order stuck in `dispatched` > 10 min
   with no exchange ref gets the same client-id recovery attempt, and is
   rejected only when the venue has no trace of it.
