@@ -21,7 +21,11 @@ const opts = queryOptions({ queryKey: ["admin", "signals"], queryFn: () => admin
 export const Route = createFileRoute("/_authenticated/admin/parsed-signals")({
   loader: ({ context }) => context.queryClient.ensureQueryData(opts),
   component: Page,
-  errorComponent: ({ error }) => <p className="text-sm text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => (
+    <p className="text-sm text-destructive">
+      {error instanceof Error ? error.message : String(error)}
+    </p>
+  ),
   notFoundComponent: () => <p>Not found.</p>,
 });
 

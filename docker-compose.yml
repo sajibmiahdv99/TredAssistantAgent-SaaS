@@ -22,6 +22,19 @@ services:
     env_file:
       - .env
     restart: unless-stopped
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          cpus: "1.5"
+          memory: 1G
+        reservations:
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/api/public/health"]
       interval: 30s
@@ -37,6 +50,11 @@ services:
       - "traefik.http.routers.tred.tls.certresolver=letsencrypt"
       - "traefik.http.services.tred.loadbalancer.server.port=3000"
 
+  # The scheduler drives the app's internal execution hooks. Never run
+  # worker/execution-worker.ts against the same database — that legacy daemon
+  # claims and places orders on its own and will double-execute. Never scale
+  # above 1 either: the worker_lease table makes a second replica harmless
+  # (standby), but it is wasted cost.
   worker:
     build:
       context: .
@@ -46,8 +64,32 @@ services:
       - .env
     environment:
       - NODE_ENV=production
-    command: ["npx", "tsx", "worker/execution-worker.ts"]
+      - APP_INTERNAL_URL=http://app:3000
+    command: ["npx", "tsx", "worker/production-worker.ts"]
+    depends_on:
+      app:
+        condition: service_healthy
     restart: unless-stopped
+    stop_grace_period: 100s
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          memory: 128M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "node", "-e", "const f=require('fs');process.exit(Date.now()-Number(f.readFileSync('/tmp/tred-worker-heartbeat','utf8'))<120000?0:1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     networks:
       - traefik-network
 

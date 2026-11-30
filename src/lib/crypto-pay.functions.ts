@@ -124,7 +124,7 @@ export const getCryptoPayInfo = createServerFn({ method: "GET" })
 
 export const startCryptoPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         planCode: z.string().min(1).max(32),
@@ -241,7 +241,7 @@ export const startCryptoPayment = createServerFn({ method: "POST" })
 
 export const verifyCryptoPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         invoiceNumber: z.string().min(1).max(64),

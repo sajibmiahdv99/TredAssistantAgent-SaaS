@@ -89,7 +89,7 @@ export const getPricingPlans = createServerFn({ method: "GET" })
 
 export const createSubscriptionCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         priceId: z.string().min(1),

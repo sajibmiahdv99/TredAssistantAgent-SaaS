@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const createBacktest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         name: z.string().min(1).max(120),
@@ -69,7 +69,7 @@ export const listBacktests = createServerFn({ method: "GET" })
 
 export const getBacktest = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [run, trades] = await Promise.all([
       context.supabase.from("backtest_runs").select("*").eq("id", data.id).single(),
@@ -85,7 +85,7 @@ export const getBacktest = createServerFn({ method: "GET" })
 
 export const deleteBacktest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("backtest_runs").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -103,7 +103,7 @@ function csvEscape(v: unknown): string {
 /** Export a backtest run (summary + trades) as CSV. Returns the CSV text. */
 export const exportBacktestCsv = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [run, trades] = await Promise.all([
       context.supabase.from("backtest_runs").select("*").eq("id", data.id).single(),
@@ -226,7 +226,7 @@ function cartesianCombos(grid: Partial<Record<GridKey, number[]>>): Array<Record
 
 export const createRiskOptimization = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         name: z.string().min(1).max(120),
@@ -313,7 +313,7 @@ export const listRiskOptimizations = createServerFn({ method: "GET" })
 
 export const getRiskOptimization = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [run, children] = await Promise.all([
       context.supabase.from("risk_optimizer_runs").select("*").eq("id", data.id).single(),
@@ -329,7 +329,7 @@ export const getRiskOptimization = createServerFn({ method: "GET" })
 
 export const deleteRiskOptimization = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("risk_optimizer_runs").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -338,7 +338,7 @@ export const deleteRiskOptimization = createServerFn({ method: "POST" })
 
 export const applyOptimizedConfig = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ backtest_run_id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ backtest_run_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("backtest_runs")

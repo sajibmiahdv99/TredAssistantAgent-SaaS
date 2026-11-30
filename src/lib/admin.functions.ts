@@ -66,7 +66,7 @@ export const adminListUsers = createServerFn({ method: "GET" })
 
 export const adminSetUserActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ user_id: z.string().uuid(), is_active: z.boolean() }).parse(d))
+  .validator((d) => z.object({ user_id: z.string().uuid(), is_active: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase
@@ -79,7 +79,7 @@ export const adminSetUserActive = createServerFn({ method: "POST" })
 
 export const adminGrantRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         user_id: z.string().uuid(),
@@ -142,7 +142,7 @@ export const adminListPayments = createServerFn({ method: "GET" })
 // payment that arrived but failed auto-verify, or to grant complimentary access.
 export const adminGrantSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         subscriptionId: z.string().uuid(),
@@ -189,7 +189,7 @@ export const adminListSources = createServerFn({ method: "GET" })
 
 export const adminUpsertSource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: z.string().uuid().optional(),
@@ -234,7 +234,7 @@ export const adminListSignals = createServerFn({ method: "GET" })
 
 export const adminReparseSignalAI = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { signalId: string }) => z.object({ signalId: z.string().uuid() }).parse(d))
+  .validator((d: { signalId: string }) => z.object({ signalId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { data: row, error } = await context.supabase
@@ -296,7 +296,7 @@ export const adminListPlans = createServerFn({ method: "GET" })
 
 export const adminUpsertPlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: z.string().uuid().optional(),
@@ -344,7 +344,7 @@ export const adminListAffiliates = createServerFn({ method: "GET" })
 
 export const adminApproveAffiliate = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid(), approved: z.boolean() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid(), approved: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -372,7 +372,7 @@ export const adminListPayouts = createServerFn({ method: "GET" })
 
 export const adminProcessPayout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: z.string().uuid(),
@@ -411,7 +411,7 @@ export const adminListTickets = createServerFn({ method: "GET" })
 
 export const adminUpdateTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: z.string().uuid(),
@@ -464,7 +464,7 @@ export const adminGetSystemStats = createServerFn({ method: "GET" })
 // top failure reasons, and per-order retry counts (derived from trade_logs).
 export const adminMonitoring = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         status: z.string().optional(),
@@ -642,7 +642,7 @@ export const adminListBlockedNetworks = createServerFn({ method: "GET" })
 
 export const adminAddBlockedNetwork = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { cidr: string; country_code?: string; reason?: string; note?: string }) =>
+  .validator((d: { cidr: string; country_code?: string; reason?: string; note?: string }) =>
     z
       .object({
         cidr: z
@@ -671,7 +671,7 @@ export const adminAddBlockedNetwork = createServerFn({ method: "POST" })
 
 export const adminDeleteBlockedNetwork = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d: { id: string }) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -763,7 +763,7 @@ export const adminListSignalChannels = createServerFn({ method: "GET" })
 /** Admin-only toggle: mark a user's channel as a signal source (or remove it). */
 export const adminToggleChannelSignalSource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ id: z.string().uuid(), is_signal_source: z.boolean() }).parse(d),
   )
   .handler(async ({ data, context }) => {
