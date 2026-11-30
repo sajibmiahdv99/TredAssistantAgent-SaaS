@@ -24,7 +24,11 @@ const opts = queryOptions({ queryKey: ["order-history"], queryFn: () => listOrde
 export const Route = createFileRoute("/_authenticated/app/trade-history")({
   loader: ({ context }) => context.queryClient.ensureQueryData(opts),
   component: Page,
-  errorComponent: ({ error }) => <p className="text-sm text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => (
+    <p className="text-sm text-destructive">
+      {error instanceof Error ? error.message : String(error)}
+    </p>
+  ),
   notFoundComponent: () => <p>Not found.</p>,
 });
 
@@ -236,6 +240,7 @@ function Page() {
               ))}
             </TableBody>
           </Table>
+
         </div>
       )}
     </>
