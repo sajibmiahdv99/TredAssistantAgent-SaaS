@@ -439,7 +439,6 @@ function OrderBehaviorTab() {
             onCheckedChange={(v) => setForm({ ...form, trailing_sl_enabled: v })}
           />
         </div>
-
       </div>
 
       <Button onClick={() => save.mutate()} disabled={save.isPending}>
