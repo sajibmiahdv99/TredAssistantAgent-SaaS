@@ -190,7 +190,7 @@ export const getAffiliateOverview = createServerFn({ method: "GET" })
 
 export const requestPayout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) =>
+  .validator((input) =>
     z
       .object({
         amount: z.number().positive().max(100_000),
