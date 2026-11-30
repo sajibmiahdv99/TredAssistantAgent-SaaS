@@ -37,6 +37,11 @@ const MIME = {
   ".map": "application/json",
 };
 
+// Fail fast on a missing/invalid environment before binding the port —
+// a half-configured app must never boot silently.
+const { validateEnvOrExit } = await import(join(__dirname, "scripts/validate-env.mjs"));
+validateEnvOrExit("app");
+
 // Load the built server handler
 const { default: serverHandler } = await import(join(__dirname, "dist/server/server.js"));
 
