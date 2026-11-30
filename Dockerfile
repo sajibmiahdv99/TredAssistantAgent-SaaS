@@ -27,7 +27,10 @@ COPY --from=builder /app/worker ./worker
 COPY --from=builder /app/src ./src
 COPY --from=builder /app/serve.mjs ./serve.mjs
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
-COPY --from=builder /app/.env.example ./.env
+COPY --from=builder /app/scripts ./scripts
+# No .env is baked into the image: real config arrives at runtime via
+# compose env_file/environment. (.dockerignore already excludes .env* from
+# the build context — keep it that way; never COPY secrets into layers.)
 
 EXPOSE 3000
 ENV NODE_ENV=production
