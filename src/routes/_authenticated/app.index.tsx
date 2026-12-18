@@ -1,8 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery, useQuery, queryOptions } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery, useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { toast } from "sonner";
 import { PageHeader, Card } from "@/components/PageHeader";
 import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   getOverview,
   getAnalytics,
@@ -12,9 +25,26 @@ import {
   getMyRiskSettings,
 } from "@/lib/user.functions";
 import { listBacktests } from "@/lib/backtest.functions";
+import {
+  listMyPriceAlerts,
+  createPriceAlert,
+  deletePriceAlert,
+} from "@/lib/priceAlerts.functions";
 import { computeSetupSteps } from "@/lib/setupChecklist";
 import { DashboardCharts } from "@/components/DashboardCharts";
-import { Activity, CheckCircle2, Circle, CreditCard, Network, Wallet, X } from "lucide-react";
+import {
+  Activity,
+  ArrowDown,
+  ArrowUp,
+  Bell,
+  CheckCircle2,
+  Circle,
+  CreditCard,
+  Network,
+  Trash2,
+  Wallet,
+  X,
+} from "lucide-react";
 
 const opts = queryOptions({ queryKey: ["overview"], queryFn: () => getOverview() });
 const analyticsOpts = queryOptions({ queryKey: ["analytics"], queryFn: () => getAnalytics() });
@@ -37,6 +67,135 @@ const riskOpts = queryOptions({
 const backtestsOpts = queryOptions({ queryKey: ["backtests"], queryFn: () => listBacktests() });
 
 const DISMISS_KEY = "setup-checklist:dismissed";
+
+const priceAlertsOpts = queryOptions({
+  queryKey: ["my-price-alerts"],
+  queryFn: () => listMyPriceAlerts(),
+  refetchInterval: 30_000,
+});
+
+function PriceAlertsCard() {
+  const qc = useQueryClient();
+  const { data: alerts = [] } = useQuery(priceAlertsOpts);
+  const createFn = useServerFn(createPriceAlert);
+  const deleteFn = useServerFn(deletePriceAlert);
+  const [symbol, setSymbol] = useState("BTCUSDT");
+  const [direction, setDirection] = useState<"above" | "below">("above");
+  const [price, setPrice] = useState("");
+
+  const create = useMutation({
+    mutationFn: () => createFn({ data: { symbol, direction, price: Number(price) } }),
+    onSuccess: () => {
+      toast.success("Alert created — you'll be notified when it triggers");
+      setPrice("");
+      qc.invalidateQueries({ queryKey: ["my-price-alerts"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to create alert"),
+  });
+
+  const del = useMutation({
+    mutationFn: (id: string) => deleteFn({ data: { id } }),
+    onSuccess: () => {
+      toast.success("Alert removed");
+      qc.invalidateQueries({ queryKey: ["my-price-alerts"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to remove"),
+  });
+
+  return (
+    <Card className="mb-4">
+      <div className="flex items-center gap-2">
+        <Bell className="h-4 w-4 text-primary" />
+        <h2 className="text-sm font-semibold">Price alerts</h2>
+        <span className="text-xs text-muted-foreground">
+          checked every minute against Binance marks
+        </span>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-end gap-2">
+        <div className="w-32">
+          <Label htmlFor="pa_symbol" className="text-xs">Symbol</Label>
+          <Input
+            id="pa_symbol"
+            value={symbol}
+            onChange={(e) => setSymbol(e.target.value.toUpperCase())}
+            placeholder="BTCUSDT"
+            className="h-9"
+          />
+        </div>
+        <div className="w-28">
+          <Label htmlFor="pa_dir" className="text-xs">Direction</Label>
+          <Select value={direction} onValueChange={(v) => setDirection(v as "above" | "below")}>
+            <SelectTrigger id="pa_dir" className="h-9">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="above">Above</SelectItem>
+              <SelectItem value="below">Below</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="w-36">
+          <Label htmlFor="pa_price" className="text-xs">Price</Label>
+          <Input
+            id="pa_price"
+            type="number"
+            step="any"
+            min="0"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="70000"
+            className="h-9"
+          />
+        </div>
+        <Button
+          size="sm"
+          onClick={() => create.mutate()}
+          disabled={create.isPending || !price || !symbol.trim()}
+        >
+          {create.isPending ? "Adding…" : "Add alert"}
+        </Button>
+      </div>
+
+      {alerts.length > 0 && (
+        <ul className="mt-3 divide-y divide-border">
+          {alerts.slice(0, 8).map((a) => {
+            const dir = a.direction === "below" ? "below" : "above";
+            const DirIcon = dir === "above" ? ArrowUp : ArrowDown;
+            return (
+              <li key={a.id} className="flex items-center gap-2 py-2 text-sm">
+                <DirIcon
+                  className={`h-3.5 w-3.5 ${dir === "above" ? "text-emerald-400" : "text-rose-400"}`}
+                />
+                <span className="font-medium">{a.symbol}</span>
+                <span className="text-muted-foreground">
+                  {dir} {Number(a.price).toLocaleString()}
+                </span>
+                {a.status === "triggered" ? (
+                  <Badge variant="secondary" className="ml-auto">
+                    Triggered{a.triggered_price != null && ` @ ${Number(a.triggered_price).toLocaleString()}`}
+                  </Badge>
+                ) : (
+                  <Badge variant="outline" className="ml-auto">Active</Badge>
+                )}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  onClick={() => del.mutate(a.id)}
+                  disabled={del.isPending}
+                  aria-label="Delete alert"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}
 
 function SetupChecklist() {
   const { data: exchanges = [] } = useQuery(exchangesOpts);
@@ -194,6 +353,7 @@ function Page() {
           hint={sub?.status ?? "No subscription"}
         />
       </div>
+      <PriceAlertsCard />
       {analytics.balanceSeries.length > 0 && (
         <DashboardCharts
           balanceSeries={analytics.balanceSeries}
