@@ -9,6 +9,7 @@ import {
   TrendingUp,
   History,
   BarChart3,
+  Bell,
   CreditCard,
   Users,
   LifeBuoy,
@@ -28,6 +29,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { getMyProfile } from "@/lib/profile.functions";
 import { getMyRoles } from "@/lib/auth/role.functions";
+import { getUnreadNotificationCount } from "@/lib/notifications.functions";
+import { unreadBadgeText } from "@/lib/notificationsCenter";
 import { BRAND } from "@/lib/brand";
 import {
   CommandPalette,
@@ -42,7 +45,10 @@ type NavItem = { label: string; to: string; icon: LucideIcon; exact?: boolean; k
 const sections: { label: string; items: NavItem[] }[] = [
   {
     label: "General",
-    items: [{ label: "Overview", to: "/app", icon: LayoutDashboard, exact: true, kbd: "G O" }],
+    items: [
+      { label: "Overview", to: "/app", icon: LayoutDashboard, exact: true, kbd: "G O" },
+      { label: "Notifications", to: "/app/notifications", icon: Bell },
+    ],
   },
   {
     label: "Trading",
@@ -90,6 +96,12 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const profile = useQuery({ queryKey: ["my-profile"], queryFn: () => getMyProfile() });
   const roles = useQuery({ queryKey: ["my-roles"], queryFn: () => getMyRoles() });
   const isAdmin = roles.data?.isAdmin;
+  const unread = useQuery({
+    queryKey: ["unread-notif-count"],
+    queryFn: () => getUnreadNotificationCount(),
+    refetchInterval: 30_000,
+  });
+  const unreadBadge = unreadBadgeText(unread.data ?? 0);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
@@ -182,6 +194,11 @@ export function AppShell({ children }: { children?: ReactNode }) {
                   className={`h-4 w-4 shrink-0 ${active ? "text-primary" : "text-muted-foreground"}`}
                 />
                 <span className="flex-1 truncate">{item.label}</span>
+                {item.to === "/app/notifications" && unreadBadge && (
+                  <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary-foreground">
+                    {unreadBadge}
+                  </span>
+                )}
                 {item.kbd && (
                   <span className="hidden font-mono text-[10px] text-muted-foreground/60 group-hover:text-muted-foreground xl:inline">
                     {item.kbd}
