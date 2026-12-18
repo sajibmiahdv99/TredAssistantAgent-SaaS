@@ -301,7 +301,9 @@ export async function simulateOdds(args: {
   replays: number;
   seed?: number;
 }): Promise<OddsResult> {
-  const now = Date.now();
+  // Round to the slot boundary so repeated checks within a 5m window share
+  // the klines cache instead of refetching ~13k bars every call.
+  const now = Math.floor(Date.now() / SLOT_MS) * SLOT_MS;
   const from = now - args.lookbackDays * 86_400_000;
   const candles = await fetchCandles(args.symbol, "5m", from, now);
   const pool = buildSlotPool(candles, now);
