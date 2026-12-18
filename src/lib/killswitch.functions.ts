@@ -17,7 +17,7 @@ export const getMyKillSwitch = createServerFn({ method: "GET" })
 
 export const setMyKillSwitch = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         enabled: z.boolean(),

@@ -57,6 +57,7 @@ import { Route as ApiPublicSignupHookRouteImport } from './routes/api/public/sig
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
 import { Route as ApiPublicTelegramPhoneStartRouteImport } from './routes/api/public/telegram-phone-start'
 import { Route as ApiPublicTelegramPhoneVerifyRouteImport } from './routes/api/public/telegram-phone-verify'
+import { Route as ApiPublicHooksCheckPriceAlertsRouteImport } from './routes/api/public/hooks/check-price-alerts'
 import { Route as ApiPublicHooksDispatchNotificationsRouteImport } from './routes/api/public/hooks/dispatch-notifications'
 import { Route as ApiPublicHooksMonitorAnomaliesRouteImport } from './routes/api/public/hooks/monitor-anomalies'
 import { Route as ApiPublicHooksMonitorPositionsRouteImport } from './routes/api/public/hooks/monitor-positions'
@@ -330,6 +331,12 @@ const ApiPublicTelegramPhoneVerifyRoute =
     path: '/api/public/telegram-phone-verify',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksCheckPriceAlertsRoute =
+  ApiPublicHooksCheckPriceAlertsRouteImport.update({
+    id: '/api/public/hooks/check-price-alerts',
+    path: '/api/public/hooks/check-price-alerts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksDispatchNotificationsRoute =
   ApiPublicHooksDispatchNotificationsRouteImport.update({
     id: '/api/public/hooks/dispatch-notifications',
@@ -432,6 +439,7 @@ export interface FileRoutesByFullPath {
   '/api/public/telegram-phone-verify': typeof ApiPublicTelegramPhoneVerifyRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/app/': typeof AuthenticatedAppIndexRoute
+  '/api/public/hooks/check-price-alerts': typeof ApiPublicHooksCheckPriceAlertsRoute
   '/api/public/hooks/dispatch-notifications': typeof ApiPublicHooksDispatchNotificationsRoute
   '/api/public/hooks/monitor-anomalies': typeof ApiPublicHooksMonitorAnomaliesRoute
   '/api/public/hooks/monitor-positions': typeof ApiPublicHooksMonitorPositionsRoute
@@ -488,6 +496,7 @@ export interface FileRoutesByTo {
   '/api/public/telegram-phone-verify': typeof ApiPublicTelegramPhoneVerifyRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/app': typeof AuthenticatedAppIndexRoute
+  '/api/public/hooks/check-price-alerts': typeof ApiPublicHooksCheckPriceAlertsRoute
   '/api/public/hooks/dispatch-notifications': typeof ApiPublicHooksDispatchNotificationsRoute
   '/api/public/hooks/monitor-anomalies': typeof ApiPublicHooksMonitorAnomaliesRoute
   '/api/public/hooks/monitor-positions': typeof ApiPublicHooksMonitorPositionsRoute
@@ -548,6 +557,7 @@ export interface FileRoutesById {
   '/api/public/telegram-phone-verify': typeof ApiPublicTelegramPhoneVerifyRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
+  '/api/public/hooks/check-price-alerts': typeof ApiPublicHooksCheckPriceAlertsRoute
   '/api/public/hooks/dispatch-notifications': typeof ApiPublicHooksDispatchNotificationsRoute
   '/api/public/hooks/monitor-anomalies': typeof ApiPublicHooksMonitorAnomaliesRoute
   '/api/public/hooks/monitor-positions': typeof ApiPublicHooksMonitorPositionsRoute
@@ -608,6 +618,7 @@ export interface FileRouteTypes {
     | '/api/public/telegram-phone-verify'
     | '/admin/'
     | '/app/'
+    | '/api/public/hooks/check-price-alerts'
     | '/api/public/hooks/dispatch-notifications'
     | '/api/public/hooks/monitor-anomalies'
     | '/api/public/hooks/monitor-positions'
@@ -664,6 +675,7 @@ export interface FileRouteTypes {
     | '/api/public/telegram-phone-verify'
     | '/admin'
     | '/app'
+    | '/api/public/hooks/check-price-alerts'
     | '/api/public/hooks/dispatch-notifications'
     | '/api/public/hooks/monitor-anomalies'
     | '/api/public/hooks/monitor-positions'
@@ -723,6 +735,7 @@ export interface FileRouteTypes {
     | '/api/public/telegram-phone-verify'
     | '/_authenticated/admin/'
     | '/_authenticated/app/'
+    | '/api/public/hooks/check-price-alerts'
     | '/api/public/hooks/dispatch-notifications'
     | '/api/public/hooks/monitor-anomalies'
     | '/api/public/hooks/monitor-positions'
@@ -750,6 +763,7 @@ export interface RootRouteChildren {
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
   ApiPublicTelegramPhoneStartRoute: typeof ApiPublicTelegramPhoneStartRoute
   ApiPublicTelegramPhoneVerifyRoute: typeof ApiPublicTelegramPhoneVerifyRoute
+  ApiPublicHooksCheckPriceAlertsRoute: typeof ApiPublicHooksCheckPriceAlertsRoute
   ApiPublicHooksDispatchNotificationsRoute: typeof ApiPublicHooksDispatchNotificationsRoute
   ApiPublicHooksMonitorAnomaliesRoute: typeof ApiPublicHooksMonitorAnomaliesRoute
   ApiPublicHooksMonitorPositionsRoute: typeof ApiPublicHooksMonitorPositionsRoute
@@ -1099,6 +1113,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramPhoneVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/check-price-alerts': {
+      id: '/api/public/hooks/check-price-alerts'
+      path: '/api/public/hooks/check-price-alerts'
+      fullPath: '/api/public/hooks/check-price-alerts'
+      preLoaderRoute: typeof ApiPublicHooksCheckPriceAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/dispatch-notifications': {
       id: '/api/public/hooks/dispatch-notifications'
       path: '/api/public/hooks/dispatch-notifications'
@@ -1274,6 +1295,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,
   ApiPublicTelegramPhoneStartRoute: ApiPublicTelegramPhoneStartRoute,
   ApiPublicTelegramPhoneVerifyRoute: ApiPublicTelegramPhoneVerifyRoute,
+  ApiPublicHooksCheckPriceAlertsRoute: ApiPublicHooksCheckPriceAlertsRoute,
   ApiPublicHooksDispatchNotificationsRoute:
     ApiPublicHooksDispatchNotificationsRoute,
   ApiPublicHooksMonitorAnomaliesRoute: ApiPublicHooksMonitorAnomaliesRoute,

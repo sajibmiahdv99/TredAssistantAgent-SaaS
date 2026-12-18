@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // ============ Profile ============
 export const updateMyProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         full_name: z.string().min(1).max(120).optional(),
@@ -37,7 +37,7 @@ export const listExchangeAccounts = createServerFn({ method: "GET" })
 
 export const addExchangeAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         exchange_code: z.string().min(1).max(32),
@@ -85,7 +85,7 @@ export const addExchangeAccount = createServerFn({ method: "POST" })
 
 export const revalidateExchangeAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     // Sensitive credential columns are not SELECT-grantable to the client role;
     // read them server-side with the service-role client, scoped by user_id.
@@ -135,7 +135,7 @@ export const revalidateExchangeAccount = createServerFn({ method: "POST" })
 
 export const deleteExchangeAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("exchange_accounts")
@@ -173,7 +173,7 @@ function normalizePhone(p: string): string {
 
 export const startTelegramLogin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         label: z.string().min(1).max(64),
@@ -219,7 +219,7 @@ export const startTelegramLogin = createServerFn({ method: "POST" })
 
 export const verifyTelegramLogin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: z.string().uuid(),
@@ -322,7 +322,7 @@ async function markAccountActive(
 // ============ QR / approve-based Telegram login ============
 export const startTelegramQrLogin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ label: z.string().min(1).max(64) }).parse(d))
+  .validator((d) => z.object({ label: z.string().min(1).max(64) }).parse(d))
   .handler(async ({ data, context }) => {
     const { startQrLogin, friendlyTelegramError } = await import("@/lib/telegram/mtproto.server");
     // Authentication above fixes the owner; credentials stay server-only.
@@ -353,7 +353,7 @@ export const startTelegramQrLogin = createServerFn({ method: "POST" })
 
 export const pollTelegramQrLogin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { pollQrLogin, friendlyTelegramError } = await import("@/lib/telegram/mtproto.server");
     const { encryptSession } = await import("@/lib/crypto.server");
@@ -389,7 +389,7 @@ export const pollTelegramQrLogin = createServerFn({ method: "POST" })
 
 export const cancelTelegramQrLogin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
     const { cancelQrLogin } = await import("@/lib/telegram/mtproto.server");
     await cancelQrLogin(data.id).catch(() => {});
@@ -398,7 +398,7 @@ export const cancelTelegramQrLogin = createServerFn({ method: "POST" })
 
 export const resendTelegramCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { sendLoginCode, friendlyTelegramError } = await import("@/lib/telegram/mtproto.server");
     const { encryptSession } = await import("@/lib/crypto.server");
@@ -432,7 +432,7 @@ export const resendTelegramCode = createServerFn({ method: "POST" })
 
 export const deleteTelegramAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { logOutSession } = await import("@/lib/telegram/mtproto.server");
     const { decryptSession } = await import("@/lib/crypto.server");
@@ -499,7 +499,7 @@ function randomToken(): string {
 
 export const createWebhookSignalSource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ name: z.string().trim().min(1).max(120) }).parse(d))
+  .validator((d) => z.object({ name: z.string().trim().min(1).max(120) }).parse(d))
   .handler(async ({ data, context }) => {
     const token = randomToken();
     const { data: row, error } = await context.supabase
@@ -522,7 +522,7 @@ export const createWebhookSignalSource = createServerFn({ method: "POST" })
 
 export const regenerateWebhookToken = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ channelId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ channelId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const token = randomToken();
     const { data: row, error } = await context.supabase
@@ -540,7 +540,7 @@ export const regenerateWebhookToken = createServerFn({ method: "POST" })
 
 export const deleteWebhookSignalSource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ channelId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ channelId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("personal_signal_channels")
@@ -556,7 +556,7 @@ export const deleteWebhookSignalSource = createServerFn({ method: "POST" })
 // them into personal_signal_channels keyed by (user_id, tg_chat_id).
 export const syncTelegramChannels = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ telegramAccountId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ telegramAccountId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { listDialogChannels, friendlyTelegramError } =
       await import("@/lib/telegram/mtproto.server");
@@ -604,7 +604,7 @@ export const syncTelegramChannels = createServerFn({ method: "POST" })
 
 export const toggleChannelSignalSource = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z.object({ id: z.string().uuid(), is_signal_source: z.boolean() }).parse(d),
   )
   .handler(async ({ data, context }) => {
@@ -619,7 +619,7 @@ export const toggleChannelSignalSource = createServerFn({ method: "POST" })
 
 export const getChannelRiskSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ channelId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ channelId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("channel_risk_settings")
@@ -633,7 +633,7 @@ export const getChannelRiskSettings = createServerFn({ method: "GET" })
 
 export const upsertChannelRiskSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         channelId: z.string().uuid(),
@@ -687,7 +687,7 @@ export const listMyExchangeAccountsLite = createServerFn({ method: "GET" })
 
 export const setDefaultExchangeAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ exchange_account_id: z.string().uuid().nullable() }).parse(d))
+  .validator((d) => z.object({ exchange_account_id: z.string().uuid().nullable() }).parse(d))
   .handler(async ({ data, context }) => {
     if (data.exchange_account_id) {
       const { data: own } = await context.supabase
@@ -723,7 +723,7 @@ export const getMyRiskSettings = createServerFn({ method: "GET" })
 
 export const upsertMyRiskSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         max_trade_size_percent: z.number().min(0).max(100),
@@ -762,7 +762,7 @@ export const upsertMyRiskSettings = createServerFn({ method: "POST" })
 
 export const setExchangeAccountExecutionMode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         exchange_account_id: z.string().uuid(),
@@ -806,7 +806,7 @@ async function assertOwnedPaperAccount(
 
 export const setPaperAccountBalance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         exchange_account_id: z.string().uuid(),
@@ -853,7 +853,7 @@ export const setPaperAccountBalance = createServerFn({ method: "POST" })
 
 export const setPaperAccountEnabled = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         exchange_account_id: z.string().uuid(),
@@ -906,7 +906,7 @@ export const listOrderHistory = createServerFn({ method: "GET" })
 
 export const exportTradeHistory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
+  .validator(
     (d: { start_date?: string | null; end_date?: string | null; format?: "csv" | "json" }) =>
       z
         .object({
@@ -1106,7 +1106,7 @@ export const listMyTickets = createServerFn({ method: "GET" })
 
 export const createTicket = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         subject: z.string().min(1).max(200),
@@ -1146,7 +1146,7 @@ export const getMyNotificationPrefs = createServerFn({ method: "GET" })
 
 export const upsertMyNotificationPrefs = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         email: z.string().trim().email().max(255).nullable().optional(),

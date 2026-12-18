@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { simulateOdds } from "@/lib/backtest/timeMachine.server";
 
 export const createBacktest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         name: z.string().min(1).max(120),
@@ -69,7 +70,7 @@ export const listBacktests = createServerFn({ method: "GET" })
 
 export const getBacktest = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [run, trades] = await Promise.all([
       context.supabase.from("backtest_runs").select("*").eq("id", data.id).single(),
@@ -85,7 +86,7 @@ export const getBacktest = createServerFn({ method: "GET" })
 
 export const deleteBacktest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("backtest_runs").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -103,7 +104,7 @@ function csvEscape(v: unknown): string {
 /** Export a backtest run (summary + trades) as CSV. Returns the CSV text. */
 export const exportBacktestCsv = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [run, trades] = await Promise.all([
       context.supabase.from("backtest_runs").select("*").eq("id", data.id).single(),
@@ -226,7 +227,7 @@ function cartesianCombos(grid: Partial<Record<GridKey, number[]>>): Array<Record
 
 export const createRiskOptimization = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         name: z.string().min(1).max(120),
@@ -313,7 +314,7 @@ export const listRiskOptimizations = createServerFn({ method: "GET" })
 
 export const getRiskOptimization = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const [run, children] = await Promise.all([
       context.supabase.from("risk_optimizer_runs").select("*").eq("id", data.id).single(),
@@ -329,7 +330,7 @@ export const getRiskOptimization = createServerFn({ method: "GET" })
 
 export const deleteRiskOptimization = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("risk_optimizer_runs").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -338,7 +339,7 @@ export const deleteRiskOptimization = createServerFn({ method: "POST" })
 
 export const applyOptimizedConfig = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ backtest_run_id: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ backtest_run_id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("backtest_runs")
@@ -371,4 +372,57 @@ export const applyOptimizedConfig = createServerFn({ method: "POST" })
       .eq("user_id", context.userId);
     if (upErr) throw new Error(upErr.message);
     return { ok: true, applied: patch };
+  });
+
+// ============ Pre-trade odds (Time Machine) ============
+
+const oddsSchema = z
+  .object({
+    symbol: z
+      .string()
+      .regex(/^[A-Za-z0-9]{2,20}$/, "Symbol must be like BTCUSDT (Binance spot format)"),
+    side: z.enum(["long", "short"]),
+    entry: z.number().positive(),
+    stop: z.number().positive(),
+    target: z.number().positive(),
+    lookback_days: z.number().int().min(10).max(90).default(45),
+    horizon_hours: z.number().min(1).max(48).default(12),
+    replays: z.number().int().min(500).max(20_000).default(10_000),
+    seed: z.number().int().min(0).max(2 ** 31 - 1).optional(),
+  })
+  .superRefine((v, ctx) => {
+    if (v.side === "long" && !(v.stop < v.entry && v.entry < v.target)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "For a long: stop must be below entry and target above entry",
+      });
+    }
+    if (v.side === "short" && !(v.target < v.entry && v.entry < v.stop)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "For a short: target must be below entry and stop above entry",
+      });
+    }
+  });
+
+/**
+ * Monte Carlo pre-trade odds: replays the planned trade thousands of times
+ * from the symbol's own recent 5m bars (time-of-day matched) and re-runs the
+ * same relative plan on every past day. Stateless — nothing is persisted.
+ */
+export const simulateTradeOdds = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => oddsSchema.parse(d))
+  .handler(async ({ data }) => {
+    return simulateOdds({
+      symbol: data.symbol.toUpperCase(),
+      side: data.side,
+      entry: data.entry,
+      stop: data.stop,
+      target: data.target,
+      lookbackDays: data.lookback_days,
+      horizonHours: data.horizon_hours,
+      replays: data.replays,
+      seed: data.seed,
+    });
   });

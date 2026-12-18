@@ -170,7 +170,7 @@ async function computeStatsForSources(sourceIds: string[]): Promise<Record<strin
 
 export const getStrategyStats = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ sourceIds: z.array(z.string().uuid()).max(500) }).parse(d))
+  .validator((d) => z.object({ sourceIds: z.array(z.string().uuid()).max(500) }).parse(d))
   .handler(async ({ data }) => {
     return computeStatsForSources(data.sourceIds);
   });
@@ -187,7 +187,7 @@ function shortId(): string {
 
 export const publishChannelAsStrategy = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         channelId: z.string().uuid(),
@@ -264,7 +264,7 @@ export const publishChannelAsStrategy = createServerFn({ method: "POST" })
 
 export const unpublishStrategy = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ sourceId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ sourceId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: src, error } = await supabaseAdmin
@@ -297,7 +297,7 @@ export const unpublishStrategy = createServerFn({ method: "POST" })
 
 export const subscribeToStrategy = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ sourceId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ sourceId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     // Verify source is published and not owned by caller.
     const { data: src, error: sErr } = await context.supabase
@@ -329,7 +329,7 @@ export const subscribeToStrategy = createServerFn({ method: "POST" })
 
 export const unsubscribeFromStrategy = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ sourceId: z.string().uuid() }).parse(d))
+  .validator((d) => z.object({ sourceId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: existing } = await context.supabase
       .from("user_risk_settings")

@@ -32,12 +32,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { FlaskConical, Trash2, Play, Eye } from "lucide-react";
+import { FlaskConical, Trash2, Play, Eye, Dices } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   createBacktest,
   listBacktests,
   getBacktest,
   deleteBacktest,
+  simulateTradeOdds,
 } from "@/lib/backtest.functions";
 
 const listQuery = queryOptions({
@@ -230,6 +238,8 @@ function Page() {
         }
       />
 
+      <PreTradeOdds />
+
       {runs.length === 0 ? (
         <Card className="p-12 text-center text-muted-foreground">
           No backtests run yet. Click "New backtest" to get started.
@@ -313,6 +323,224 @@ function Page() {
 
       {viewId && <RunDetail id={viewId} onClose={() => setViewId(null)} />}
     </div>
+  );
+}
+
+function OutcomeBar({ label, pctValue, className }: { label: string; pctValue: number; className: string }) {
+  return (
+    <div>
+      <div className="mb-1 flex justify-between text-xs">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="font-medium">{pctValue.toFixed(1)}%</span>
+      </div>
+      <div className="h-2 w-full rounded bg-muted">
+        <div
+          className={`h-2 rounded ${className}`}
+          style={{ width: `${Math.max(pctValue, pctValue > 0 ? 2 : 0)}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function PreTradeOdds() {
+  const simFn = useServerFn(simulateTradeOdds);
+  const [symbol, setSymbol] = useState("BTCUSDT");
+  const [side, setSide] = useState<"long" | "short">("long");
+  const [entry, setEntry] = useState("");
+  const [stop, setStop] = useState("");
+  const [target, setTarget] = useState("");
+  const [horizon, setHorizon] = useState("12");
+  const [lookback, setLookback] = useState("45");
+  const [seed, setSeed] = useState("");
+
+  const run = useMutation({
+    mutationFn: () =>
+      simFn({
+        data: {
+          symbol: symbol.trim(),
+          side,
+          entry: Number(entry),
+          stop: Number(stop),
+          target: Number(target),
+          horizon_hours: Number(horizon) || 12,
+          lookback_days: Number(lookback) || 45,
+          seed: seed.trim() ? Number(seed) : undefined,
+        },
+      }),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Simulation failed"),
+  });
+  const r = run.data;
+
+  return (
+    <Card className="p-4 space-y-4">
+      <div>
+        <h2 className="text-lg font-semibold tracking-tight flex items-center gap-2">
+          <Dices className="h-4 w-4 text-primary" /> Pre-trade odds
+        </h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Replays your planned trade thousands of times from {symbol || "the symbol"}&apos;s own
+          recent 5-minute bars (matched by time of day), then re-runs the same plan on every past
+          day. A reality check before you risk a dollar — a simulation, not a prediction.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div>
+          <Label htmlFor="odds_symbol">Symbol</Label>
+          <Input
+            id="odds_symbol"
+            value={symbol}
+            onChange={(e) => setSymbol(e.target.value.toUpperCase())}
+            placeholder="BTCUSDT"
+          />
+        </div>
+        <div>
+          <Label htmlFor="odds_side">Side</Label>
+          <Select value={side} onValueChange={(v) => setSide(v as "long" | "short")}>
+            <SelectTrigger id="odds_side">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="long">Long</SelectItem>
+              <SelectItem value="short">Short</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="odds_entry">Entry</Label>
+          <Input
+            id="odds_entry"
+            type="number"
+            step="any"
+            value={entry}
+            onChange={(e) => setEntry(e.target.value)}
+            placeholder="65000"
+          />
+        </div>
+        <div>
+          <Label htmlFor="odds_stop">Stop</Label>
+          <Input
+            id="odds_stop"
+            type="number"
+            step="any"
+            value={stop}
+            onChange={(e) => setStop(e.target.value)}
+            placeholder="63800"
+          />
+        </div>
+        <div>
+          <Label htmlFor="odds_target">Target</Label>
+          <Input
+            id="odds_target"
+            type="number"
+            step="any"
+            value={target}
+            onChange={(e) => setTarget(e.target.value)}
+            placeholder="67400"
+          />
+        </div>
+        <div>
+          <Label htmlFor="odds_horizon">Horizon (hours)</Label>
+          <Input
+            id="odds_horizon"
+            type="number"
+            min="1"
+            max="48"
+            value={horizon}
+            onChange={(e) => setHorizon(e.target.value)}
+          />
+        </div>
+        <div>
+          <Label htmlFor="odds_lookback">Lookback (days)</Label>
+          <Input
+            id="odds_lookback"
+            type="number"
+            min="10"
+            max="90"
+            value={lookback}
+            onChange={(e) => setLookback(e.target.value)}
+          />
+        </div>
+        <div>
+          <Label htmlFor="odds_seed">Seed (optional)</Label>
+          <Input
+            id="odds_seed"
+            type="number"
+            min="0"
+            value={seed}
+            onChange={(e) => setSeed(e.target.value)}
+            placeholder="random"
+          />
+        </div>
+      </div>
+
+      <Button
+        onClick={() => run.mutate()}
+        disabled={run.isPending || !entry || !stop || !target || !symbol.trim()}
+      >
+        <Dices className="h-4 w-4 mr-2" />
+        {run.isPending ? "Replaying…" : "Run 10,000 replays"}
+      </Button>
+
+      {r && (
+        <div className="space-y-4 rounded-md border border-border p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              variant={
+                r.verdict.gapPp >= 5 ? "default" : r.verdict.gapPp <= -5 ? "destructive" : "outline"
+              }
+            >
+              {r.verdict.label}
+            </Badge>
+            <span className="text-xs text-muted-foreground">
+              target hit first in{" "}
+              {(
+                (100 * r.outcomes.target) / Math.max(r.outcomes.target + r.outcomes.stop, 1)
+              ).toFixed(1)}
+              % of decisive replays vs {r.verdict.breakevenPct.toFixed(1)}% needed to break even at{" "}
+              {r.reward_r.toFixed(2)}R (gap {r.verdict.gapPp >= 0 ? "+" : ""}
+              {r.verdict.gapPp.toFixed(1)}pp)
+            </span>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <OutcomeBar label="Target first" pctValue={r.outcomes.target_pct} className="bg-emerald-500" />
+            <OutcomeBar label="Stop first" pctValue={r.outcomes.stop_pct} className="bg-rose-500" />
+            <OutcomeBar
+              label="Still open at horizon"
+              pctValue={r.outcomes.neither_pct}
+              className="bg-muted-foreground"
+            />
+          </div>
+
+          <div className="grid gap-2 text-sm sm:grid-cols-3">
+            <div>
+              <span className="text-muted-foreground">Price at horizon (p5 / median / p95):</span>{" "}
+              <span className="font-medium">
+                {money(r.price_band.p5)} / {money(r.price_band.median)} / {money(r.price_band.p95)}
+              </span>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Green:</span>{" "}
+              <span className="font-medium">{r.outcomes.green_pct.toFixed(1)}%</span>
+            </div>
+            <div>
+              <span className="text-muted-foreground">Avg R:</span>{" "}
+              <span className="font-medium">{r.avg_r.toFixed(2)}R</span>
+            </div>
+          </div>
+
+          <p className="text-xs text-muted-foreground">
+            Same relative plan from the same time of day on the last {r.history.days} days: target{" "}
+            {r.history.target} · stop {r.history.stop} · neither {r.history.neither}. Pool:{" "}
+            {r.days_used} full days of 5m bars ({r.lookback_days}-day lookback), {r.replays}{" "}
+            replays, seed {r.seed}. Earnings-style surprises, wicks and halts can do what the
+            lookback never did — treat this as a reality check, never a promise.
+          </p>
+        </div>
+      )}
+    </Card>
   );
 }
 

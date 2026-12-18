@@ -8,7 +8,11 @@ const opts = queryOptions({ queryKey: ["admin", "overview"], queryFn: () => admi
 export const Route = createFileRoute("/_authenticated/admin/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(opts),
   component: Page,
-  errorComponent: ({ error }) => <p className="text-sm text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => (
+    <p className="text-sm text-destructive">
+      {error instanceof Error ? error.message : String(error)}
+    </p>
+  ),
   notFoundComponent: () => <p>Not found.</p>,
 });
 

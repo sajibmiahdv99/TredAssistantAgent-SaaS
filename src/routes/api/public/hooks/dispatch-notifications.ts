@@ -188,33 +188,29 @@ export const Route = createFileRoute("/api/public/hooks/dispatch-notifications")
 
           // Telegram
           if (!n.telegram_dispatched_at) {
-            if (
-              !p ||
-              !p.channel_telegram ||
-              !p.telegram_chat_id ||
-              !isEventAllowed(p, n.event_type)
-            ) {
+            if (!p || !p.channel_telegram || !isEventAllowed(p, n.event_type)) {
               patch.telegram_dispatched_at = new Date().toISOString();
               skipped++;
             } else {
               try {
                 const { data: acc } = await supabaseAdmin
                   .from("telegram_accounts")
-                  .select("session_ref")
+                  .select("session_ref, tg_user_id")
                   .eq("user_id", p.user_id)
                   .eq("status", "active")
                   .order("created_at", { ascending: true })
                   .limit(1)
                   .maybeSingle();
-                if (!acc?.session_ref) {
-                  errors.push("telegram: no linked Telegram session");
+                // Manual chat id wins; otherwise fall back to the linked
+                // account's own Telegram user id (Saved Messages).
+                const chatId =
+                  p.telegram_chat_id ??
+                  (acc?.tg_user_id != null ? String(acc.tg_user_id) : null);
+                if (!acc?.session_ref || !chatId) {
+                  errors.push("telegram: no linked Telegram session/chat");
                 } else {
                   const text = `<b>${escapeHtml(n.title)}</b>\n${escapeHtml(n.body || "")}`;
-                  await sendMessageTelegram(
-                    decryptSession(acc.session_ref),
-                    p.telegram_chat_id,
-                    text,
-                  );
+                  await sendMessageTelegram(decryptSession(acc.session_ref), chatId, text);
                   patch.telegram_dispatched_at = new Date().toISOString();
                   tgSent++;
                 }

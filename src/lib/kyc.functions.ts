@@ -114,7 +114,7 @@ export const getMyKycStatus = createServerFn({ method: "GET" })
  */
 export const requestKycVerification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         name: z.string().min(1).max(120).optional(),
@@ -140,7 +140,7 @@ export const requestKycVerification = createServerFn({ method: "POST" })
  */
 export const submitKycDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         document_type: z.enum(["passport", "national_id", "drivers_license"]),
@@ -169,7 +169,7 @@ export const submitKycDocument = createServerFn({ method: "POST" })
  */
 export const adminReviewKyc = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: z.string().uuid(),
@@ -205,7 +205,7 @@ export const adminReviewKyc = createServerFn({ method: "POST" })
  */
 export const listKycSubmissions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
+  .validator((d: unknown) =>
     z
       .object({
         status: z.enum(["pending", "verified", "rejected", "not_started"]).optional(),
