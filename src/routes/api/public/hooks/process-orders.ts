@@ -191,6 +191,37 @@ export const Route = createFileRoute("/api/public/hooks/process-orders")({
               }
             }
 
+            // Warn-only pre-trade odds check — never blocks the order.
+            try {
+              const { checkOrderOdds } = await import("@/lib/backtest/oddsWarning");
+              const oddsWarn = await checkOrderOdds({
+                symbol: o.symbol,
+                side: o.side,
+                entry: o.price != null ? Number(o.price) : null,
+                stop: o.stop_loss != null ? Number(o.stop_loss) : null,
+                target: o.take_profit != null ? Number(o.take_profit) : null,
+              });
+              if (oddsWarn) {
+                await supabaseAdmin.from("order_events").insert({
+                  order_id: o.id,
+                  user_id: o.user_id,
+                  event_type: "execution_warning",
+                  from_status: "queued",
+                  to_status: "queued",
+                  payload: { warnings: [oddsWarn], source: "pre_trade_odds" },
+                });
+                await supabaseAdmin.from("notifications").insert({
+                  user_id: o.user_id,
+                  event_type: "execution_warning",
+                  title: `Pre-trade odds lean toward the stop (${o.symbol})`,
+                  body: oddsWarn,
+                  metadata: { order_id: o.id, symbol: o.symbol, source: "pre_trade_odds" },
+                });
+              }
+            } catch {
+              // best effort — never block or delay the order on check failure
+            }
+
             const r = await placeExchangeOrder(acct.exchange_code, creds, {
               symbol: o.symbol,
               side: o.side as "long" | "short",
