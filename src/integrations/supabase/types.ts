@@ -95,7 +95,7 @@ export type Database = {
           is_recurring_eligible?: boolean | null;
           parent_affiliate_id?: string | null;
           payout_method?: Json | null;
-          rank: string;
+          rank?: string;
           referral_code: string;
           referred_by?: string | null;
           total_earned?: number | null;
@@ -201,25 +201,25 @@ export type Database = {
           user_id: string;
         };
         Insert: {
-          completed_at?: string;
+          completed_at?: string | null;
           config?: Json;
           created_at?: string;
-          end_date?: string;
+          end_date: string;
           error?: string | null;
           fee_pct?: number;
           id?: string;
           initial_balance?: number;
-          name?: string;
+          name: string;
           optimizer_run_id?: string | null;
           progress?: number;
-          start_date?: string;
+          start_date: string;
           started_at?: string | null;
           status?: string;
           summary?: Json | null;
-          user_id?: string;
+          user_id: string;
         };
         Update: {
-          completed_at?: string;
+          completed_at?: string | null;
           config?: Json;
           created_at?: string;
           end_date?: string;
@@ -275,11 +275,11 @@ export type Database = {
           leverage?: number | null;
           pnl?: number | null;
           pnl_pct?: number | null;
-          qty?: number;
+          qty: number;
           risk_snapshot?: Json | null;
-          run_id?: string;
-          side?: string;
-          symbol?: string;
+          run_id: string;
+          side: string;
+          symbol: string;
         };
         Update: {
           created_at?: string;
@@ -627,7 +627,7 @@ export type Database = {
           created_at?: string;
           dispatch_attempts?: number;
           email_dispatched_at?: string | null;
-          event_type?: string;
+          event_type: string;
           id?: string;
           last_dispatch_error?: string | null;
           metadata?: Json;
@@ -665,7 +665,7 @@ export type Database = {
         };
         Insert: {
           created_at?: string;
-          event_type: string;
+          event_type?: string;
           from_status?: string | null;
           id?: string;
           order_id?: string;
@@ -963,7 +963,7 @@ export type Database = {
           telegram_account_id?: string | null;
           tg_chat_id?: number | null;
           updated_at?: string;
-          user_id?: string;
+          user_id: string;
           username?: string | null;
           webhook_token?: string | null;
           win_rate?: number | null;
@@ -1160,7 +1160,7 @@ export type Database = {
           completed_combos?: number;
           config?: Json;
           created_at?: string;
-          end_date?: string;
+          end_date: string;
           error?: string | null;
           fee_pct?: number;
           grid?: Json;
@@ -1169,7 +1169,7 @@ export type Database = {
           name?: string;
           objective?: string;
           results?: Json | null;
-          start_date?: string;
+          start_date: string;
           status?: string;
           total_combos?: number;
           user_id?: string;
@@ -1817,7 +1817,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           role: Database["public"]["Enums"]["app_role"];
-          user_id?: string;
+          user_id: string;
         };
         Update: {
           created_at?: string;
@@ -1985,7 +1985,9 @@ export type Enums<
   schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : never;
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
@@ -1999,7 +2001,9 @@ export type CompositeTypes<
   schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : never;
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never;
 
 export const Constants = {
   public: {
