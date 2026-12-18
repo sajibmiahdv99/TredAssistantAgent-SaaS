@@ -14,6 +14,7 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { decryptSecret } from "../src/lib/crypto.server.ts";
+import { buildFillNotification } from "./fillNotification.ts";
 
 type AccountRow = {
   id: string;
@@ -106,8 +107,29 @@ async function applyOrderUpdate(sb: SupabaseClient, update: OrderUpdate): Promis
     return; // nothing to match on
   }
 
-  const { error } = await q;
-  if (error) log(`apply update error: ${error.message}`);
+  const { data: updated, error } = await q.select(
+    "id,user_id,symbol,side,quantity,filled_quantity,fill_price,price,leverage",
+  );
+  if (error) {
+    log(`apply update error: ${error.message}`);
+    return;
+  }
+
+  // "Trade opened" notification. The status guard above (only dispatched /
+  // open / partial may transition) makes this fire exactly once per fill.
+  if (update.status === "filled" && updated?.length) {
+    for (const row of updated) {
+      const n = buildFillNotification(row);
+      const { error: nerr } = await sb.from("notifications").insert({
+        user_id: row.user_id,
+        event_type: "fill",
+        title: n.title,
+        body: n.body,
+        metadata: { order_id: row.id, source: "user_data_stream" },
+      });
+      if (nerr) log(`fill notify error (order ${row.id}): ${nerr.message}`);
+    }
+  }
 }
 
 // ---- Binance Futures user data stream ---------------------------------------
