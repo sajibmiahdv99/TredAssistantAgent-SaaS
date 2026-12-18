@@ -43,6 +43,7 @@ import { Route as AuthenticatedAppBillingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppExchangesRouteImport } from './routes/_authenticated/app.exchanges'
 import { Route as AuthenticatedAppHeatmapRouteImport } from './routes/_authenticated/app.heatmap'
 import { Route as AuthenticatedAppMarketplaceRouteImport } from './routes/_authenticated/app.marketplace'
+import { Route as AuthenticatedAppNotificationsRouteImport } from './routes/_authenticated/app.notifications'
 import { Route as AuthenticatedAppPreferencesRouteImport } from './routes/_authenticated/app.preferences'
 import { Route as AuthenticatedAppProfileRouteImport } from './routes/_authenticated/app.profile'
 import { Route as AuthenticatedAppReferralsRouteImport } from './routes/_authenticated/app.referrals'
@@ -58,6 +59,7 @@ import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/
 import { Route as ApiPublicTelegramPhoneStartRouteImport } from './routes/api/public/telegram-phone-start'
 import { Route as ApiPublicTelegramPhoneVerifyRouteImport } from './routes/api/public/telegram-phone-verify'
 import { Route as ApiPublicHooksCheckPriceAlertsRouteImport } from './routes/api/public/hooks/check-price-alerts'
+import { Route as ApiPublicHooksDailySummaryRouteImport } from './routes/api/public/hooks/daily-summary'
 import { Route as ApiPublicHooksDispatchNotificationsRouteImport } from './routes/api/public/hooks/dispatch-notifications'
 import { Route as ApiPublicHooksMonitorAnomaliesRouteImport } from './routes/api/public/hooks/monitor-anomalies'
 import { Route as ApiPublicHooksMonitorPositionsRouteImport } from './routes/api/public/hooks/monitor-positions'
@@ -255,6 +257,12 @@ const AuthenticatedAppMarketplaceRoute =
     path: '/marketplace',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
+const AuthenticatedAppNotificationsRoute =
+  AuthenticatedAppNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppPreferencesRoute =
   AuthenticatedAppPreferencesRouteImport.update({
     id: '/preferences',
@@ -335,6 +343,12 @@ const ApiPublicHooksCheckPriceAlertsRoute =
   ApiPublicHooksCheckPriceAlertsRouteImport.update({
     id: '/api/public/hooks/check-price-alerts',
     path: '/api/public/hooks/check-price-alerts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksDailySummaryRoute =
+  ApiPublicHooksDailySummaryRouteImport.update({
+    id: '/api/public/hooks/daily-summary',
+    path: '/api/public/hooks/daily-summary',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksDispatchNotificationsRoute =
@@ -423,6 +437,7 @@ export interface FileRoutesByFullPath {
   '/app/exchanges': typeof AuthenticatedAppExchangesRoute
   '/app/heatmap': typeof AuthenticatedAppHeatmapRoute
   '/app/marketplace': typeof AuthenticatedAppMarketplaceRoute
+  '/app/notifications': typeof AuthenticatedAppNotificationsRoute
   '/app/preferences': typeof AuthenticatedAppPreferencesRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
   '/app/referrals': typeof AuthenticatedAppReferralsRoute
@@ -440,6 +455,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/app/': typeof AuthenticatedAppIndexRoute
   '/api/public/hooks/check-price-alerts': typeof ApiPublicHooksCheckPriceAlertsRoute
+  '/api/public/hooks/daily-summary': typeof ApiPublicHooksDailySummaryRoute
   '/api/public/hooks/dispatch-notifications': typeof ApiPublicHooksDispatchNotificationsRoute
   '/api/public/hooks/monitor-anomalies': typeof ApiPublicHooksMonitorAnomaliesRoute
   '/api/public/hooks/monitor-positions': typeof ApiPublicHooksMonitorPositionsRoute
@@ -480,6 +496,7 @@ export interface FileRoutesByTo {
   '/app/exchanges': typeof AuthenticatedAppExchangesRoute
   '/app/heatmap': typeof AuthenticatedAppHeatmapRoute
   '/app/marketplace': typeof AuthenticatedAppMarketplaceRoute
+  '/app/notifications': typeof AuthenticatedAppNotificationsRoute
   '/app/preferences': typeof AuthenticatedAppPreferencesRoute
   '/app/profile': typeof AuthenticatedAppProfileRoute
   '/app/referrals': typeof AuthenticatedAppReferralsRoute
@@ -497,6 +514,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/app': typeof AuthenticatedAppIndexRoute
   '/api/public/hooks/check-price-alerts': typeof ApiPublicHooksCheckPriceAlertsRoute
+  '/api/public/hooks/daily-summary': typeof ApiPublicHooksDailySummaryRoute
   '/api/public/hooks/dispatch-notifications': typeof ApiPublicHooksDispatchNotificationsRoute
   '/api/public/hooks/monitor-anomalies': typeof ApiPublicHooksMonitorAnomaliesRoute
   '/api/public/hooks/monitor-positions': typeof ApiPublicHooksMonitorPositionsRoute
@@ -541,6 +559,7 @@ export interface FileRoutesById {
   '/_authenticated/app/exchanges': typeof AuthenticatedAppExchangesRoute
   '/_authenticated/app/heatmap': typeof AuthenticatedAppHeatmapRoute
   '/_authenticated/app/marketplace': typeof AuthenticatedAppMarketplaceRoute
+  '/_authenticated/app/notifications': typeof AuthenticatedAppNotificationsRoute
   '/_authenticated/app/preferences': typeof AuthenticatedAppPreferencesRoute
   '/_authenticated/app/profile': typeof AuthenticatedAppProfileRoute
   '/_authenticated/app/referrals': typeof AuthenticatedAppReferralsRoute
@@ -558,6 +577,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
   '/api/public/hooks/check-price-alerts': typeof ApiPublicHooksCheckPriceAlertsRoute
+  '/api/public/hooks/daily-summary': typeof ApiPublicHooksDailySummaryRoute
   '/api/public/hooks/dispatch-notifications': typeof ApiPublicHooksDispatchNotificationsRoute
   '/api/public/hooks/monitor-anomalies': typeof ApiPublicHooksMonitorAnomaliesRoute
   '/api/public/hooks/monitor-positions': typeof ApiPublicHooksMonitorPositionsRoute
@@ -602,6 +622,7 @@ export interface FileRouteTypes {
     | '/app/exchanges'
     | '/app/heatmap'
     | '/app/marketplace'
+    | '/app/notifications'
     | '/app/preferences'
     | '/app/profile'
     | '/app/referrals'
@@ -619,6 +640,7 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/app/'
     | '/api/public/hooks/check-price-alerts'
+    | '/api/public/hooks/daily-summary'
     | '/api/public/hooks/dispatch-notifications'
     | '/api/public/hooks/monitor-anomalies'
     | '/api/public/hooks/monitor-positions'
@@ -659,6 +681,7 @@ export interface FileRouteTypes {
     | '/app/exchanges'
     | '/app/heatmap'
     | '/app/marketplace'
+    | '/app/notifications'
     | '/app/preferences'
     | '/app/profile'
     | '/app/referrals'
@@ -676,6 +699,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/app'
     | '/api/public/hooks/check-price-alerts'
+    | '/api/public/hooks/daily-summary'
     | '/api/public/hooks/dispatch-notifications'
     | '/api/public/hooks/monitor-anomalies'
     | '/api/public/hooks/monitor-positions'
@@ -719,6 +743,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app/exchanges'
     | '/_authenticated/app/heatmap'
     | '/_authenticated/app/marketplace'
+    | '/_authenticated/app/notifications'
     | '/_authenticated/app/preferences'
     | '/_authenticated/app/profile'
     | '/_authenticated/app/referrals'
@@ -736,6 +761,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/'
     | '/_authenticated/app/'
     | '/api/public/hooks/check-price-alerts'
+    | '/api/public/hooks/daily-summary'
     | '/api/public/hooks/dispatch-notifications'
     | '/api/public/hooks/monitor-anomalies'
     | '/api/public/hooks/monitor-positions'
@@ -764,6 +790,7 @@ export interface RootRouteChildren {
   ApiPublicTelegramPhoneStartRoute: typeof ApiPublicTelegramPhoneStartRoute
   ApiPublicTelegramPhoneVerifyRoute: typeof ApiPublicTelegramPhoneVerifyRoute
   ApiPublicHooksCheckPriceAlertsRoute: typeof ApiPublicHooksCheckPriceAlertsRoute
+  ApiPublicHooksDailySummaryRoute: typeof ApiPublicHooksDailySummaryRoute
   ApiPublicHooksDispatchNotificationsRoute: typeof ApiPublicHooksDispatchNotificationsRoute
   ApiPublicHooksMonitorAnomaliesRoute: typeof ApiPublicHooksMonitorAnomaliesRoute
   ApiPublicHooksMonitorPositionsRoute: typeof ApiPublicHooksMonitorPositionsRoute
@@ -1015,6 +1042,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppMarketplaceRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
+    '/_authenticated/app/notifications': {
+      id: '/_authenticated/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AuthenticatedAppNotificationsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/app/preferences': {
       id: '/_authenticated/app/preferences'
       path: '/preferences'
@@ -1118,6 +1152,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/check-price-alerts'
       fullPath: '/api/public/hooks/check-price-alerts'
       preLoaderRoute: typeof ApiPublicHooksCheckPriceAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/daily-summary': {
+      id: '/api/public/hooks/daily-summary'
+      path: '/api/public/hooks/daily-summary'
+      fullPath: '/api/public/hooks/daily-summary'
+      preLoaderRoute: typeof ApiPublicHooksDailySummaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/dispatch-notifications': {
@@ -1233,6 +1274,7 @@ interface AuthenticatedAppRouteChildren {
   AuthenticatedAppExchangesRoute: typeof AuthenticatedAppExchangesRoute
   AuthenticatedAppHeatmapRoute: typeof AuthenticatedAppHeatmapRoute
   AuthenticatedAppMarketplaceRoute: typeof AuthenticatedAppMarketplaceRoute
+  AuthenticatedAppNotificationsRoute: typeof AuthenticatedAppNotificationsRoute
   AuthenticatedAppPreferencesRoute: typeof AuthenticatedAppPreferencesRoute
   AuthenticatedAppProfileRoute: typeof AuthenticatedAppProfileRoute
   AuthenticatedAppReferralsRoute: typeof AuthenticatedAppReferralsRoute
@@ -1252,6 +1294,7 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppExchangesRoute: AuthenticatedAppExchangesRoute,
   AuthenticatedAppHeatmapRoute: AuthenticatedAppHeatmapRoute,
   AuthenticatedAppMarketplaceRoute: AuthenticatedAppMarketplaceRoute,
+  AuthenticatedAppNotificationsRoute: AuthenticatedAppNotificationsRoute,
   AuthenticatedAppPreferencesRoute: AuthenticatedAppPreferencesRoute,
   AuthenticatedAppProfileRoute: AuthenticatedAppProfileRoute,
   AuthenticatedAppReferralsRoute: AuthenticatedAppReferralsRoute,
@@ -1296,6 +1339,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTelegramPhoneStartRoute: ApiPublicTelegramPhoneStartRoute,
   ApiPublicTelegramPhoneVerifyRoute: ApiPublicTelegramPhoneVerifyRoute,
   ApiPublicHooksCheckPriceAlertsRoute: ApiPublicHooksCheckPriceAlertsRoute,
+  ApiPublicHooksDailySummaryRoute: ApiPublicHooksDailySummaryRoute,
   ApiPublicHooksDispatchNotificationsRoute:
     ApiPublicHooksDispatchNotificationsRoute,
   ApiPublicHooksMonitorAnomaliesRoute: ApiPublicHooksMonitorAnomaliesRoute,
