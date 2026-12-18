@@ -95,7 +95,7 @@ export type Database = {
           is_recurring_eligible?: boolean | null;
           parent_affiliate_id?: string | null;
           payout_method?: Json | null;
-          rank?: string;
+          rank: string;
           referral_code: string;
           referred_by?: string | null;
           total_earned?: number | null;
@@ -201,25 +201,25 @@ export type Database = {
           user_id: string;
         };
         Insert: {
-          completed_at?: string | null;
+          completed_at?: string;
           config?: Json;
           created_at?: string;
-          end_date: string;
+          end_date?: string;
           error?: string | null;
           fee_pct?: number;
           id?: string;
           initial_balance?: number;
-          name: string;
+          name?: string;
           optimizer_run_id?: string | null;
           progress?: number;
-          start_date: string;
+          start_date?: string;
           started_at?: string | null;
           status?: string;
           summary?: Json | null;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
-          completed_at?: string | null;
+          completed_at?: string;
           config?: Json;
           created_at?: string;
           end_date?: string;
@@ -275,11 +275,11 @@ export type Database = {
           leverage?: number | null;
           pnl?: number | null;
           pnl_pct?: number | null;
-          qty: number;
+          qty?: number;
           risk_snapshot?: Json | null;
-          run_id: string;
-          side: string;
-          symbol: string;
+          run_id?: string;
+          side?: string;
+          symbol?: string;
         };
         Update: {
           created_at?: string;
@@ -333,7 +333,7 @@ export type Database = {
           stop_loss_percent?: number | null;
           take_profit_percent?: number | null;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           allocation_percent?: number;
@@ -399,7 +399,7 @@ export type Database = {
           permissions?: Json | null;
           status?: string;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
           validated_at?: string | null;
         };
         Update: {
@@ -455,7 +455,7 @@ export type Database = {
           updated_at?: string;
           usd_value?: number | null;
           used?: number;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           asset?: string;
@@ -508,13 +508,13 @@ export type Database = {
           currency?: string | null;
           due_at?: string | null;
           id?: string;
-          invoice_number: string;
+          invoice_number?: string;
           issued_at?: string | null;
           
           paid_at?: string | null;
           status?: string;
           subscription_id?: string | null;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           amount?: number;
@@ -569,7 +569,7 @@ export type Database = {
           status?: string;
           submitted_at?: string | null;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
           verified_at?: string | null;
         };
         Update: {
@@ -627,7 +627,7 @@ export type Database = {
           created_at?: string;
           dispatch_attempts?: number;
           email_dispatched_at?: string | null;
-          event_type: string;
+          event_type?: string;
           id?: string;
           last_dispatch_error?: string | null;
           metadata?: Json;
@@ -668,10 +668,10 @@ export type Database = {
           event_type: string;
           from_status?: string | null;
           id?: string;
-          order_id: string;
+          order_id?: string;
           payload?: Json;
           to_status?: string | null;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           created_at?: string;
@@ -766,7 +766,7 @@ export type Database = {
           trailing_stop_active?: boolean;
           trailing_stop_distance?: number | null;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
           version?: number;
         };
         Update: {
@@ -855,9 +855,9 @@ export type Database = {
           id?: string;
           invoice_id?: string | null;
           paid_at?: string | null;
-          provider: string;
+          provider?: string;
           status?: string;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           amount?: number;
@@ -907,7 +907,7 @@ export type Database = {
           processed_at?: string | null;
           requested_at?: string;
           status?: string | null;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           amount?: number;
@@ -963,7 +963,7 @@ export type Database = {
           telegram_account_id?: string | null;
           tg_chat_id?: number | null;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
           username?: string | null;
           webhook_token?: string | null;
           win_rate?: number | null;
@@ -1004,6 +1004,45 @@ export type Database = {
           },
         ];
       };
+      price_alerts: {
+        Row: {
+          created_at: string;
+          direction: string;
+          id: string;
+          note: string | null;
+          price: number;
+          status: string;
+          symbol: string;
+          triggered_at: string | null;
+          triggered_price: number | null;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          direction: string;
+          id?: string;
+          note?: string | null;
+          price: number;
+          status?: string;
+          symbol: string;
+          triggered_at?: string | null;
+          triggered_price?: number | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          direction?: string;
+          id?: string;
+          note?: string | null;
+          price?: number;
+          status?: string;
+          symbol?: string;
+          triggered_at?: string | null;
+          triggered_price?: number | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       plans: {
         Row: {
           code: string;
@@ -1030,7 +1069,7 @@ export type Database = {
           max_open_positions?: number | null;
           max_trade_size_percentage?: number | null;
           monthly_price?: number | null;
-          name: string;
+          name?: string;
           sort_order?: number | null;
           updated_at?: string;
           yearly_price?: number | null;
@@ -1070,8 +1109,8 @@ export type Database = {
           avatar_url?: string | null;
           created_at?: string;
           email: string;
-          full_name?: string;
-          id: string;
+          full_name: string;
+          id?: string;
           is_active?: boolean | null;
           last_login_at?: string | null;
           locale?: string | null;
@@ -1121,19 +1160,19 @@ export type Database = {
           completed_combos?: number;
           config?: Json;
           created_at?: string;
-          end_date: string;
+          end_date?: string;
           error?: string | null;
           fee_pct?: number;
           grid?: Json;
           id?: string;
           initial_balance?: number;
-          name: string;
+          name?: string;
           objective?: string;
           results?: Json | null;
-          start_date: string;
+          start_date?: string;
           status?: string;
-          total_combos: number;
-          user_id: string;
+          total_combos?: number;
+          user_id?: string;
         };
         Update: {
           best_backtest_run_id?: string | null;
@@ -1189,7 +1228,7 @@ export type Database = {
           id?: string;
           is_platform_managed?: boolean | null;
           is_published?: boolean;
-          name: string;
+          name?: string;
           owner_user_id?: string | null;
           plan_minimum?: string | null;
           published_at?: string | null;
@@ -1329,12 +1368,12 @@ export type Database = {
           current_period_starts_at?: string | null;
           external_reference?: string | null;
           id?: string;
-          plan_code: string;
+          plan_code?: string;
           status?: string;
           trial_ends_at?: string | null;
           trial_starts_at?: string | null;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           auto_renew?: boolean | null;
@@ -1392,10 +1431,10 @@ export type Database = {
           priority?: string;
           resolved_at?: string | null;
           status?: string;
-          subject: string;
+          subject?: string;
           ticket_number?: string;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           assigned_to?: string | null;
@@ -1463,7 +1502,7 @@ export type Database = {
           tg_user_id?: number | null;
           tg_username?: string | null;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           created_at?: string;
@@ -1501,10 +1540,10 @@ export type Database = {
           user_id: string;
         };
         Insert: {
-          blocked_until: string;
+          blocked_until?: string;
           created_at?: string;
-          reason: string;
-          user_id: string;
+          reason?: string;
+          user_id?: string;
         };
         Update: {
           blocked_until?: string;
@@ -1537,7 +1576,7 @@ export type Database = {
           details?: Json | null;
           id?: string;
           order_id?: string | null;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           action?: string;
@@ -1579,7 +1618,7 @@ export type Database = {
           pending_withdrawal?: number | null;
           total_earned?: number | null;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           available_balance?: number | null;
@@ -1628,7 +1667,7 @@ export type Database = {
           evt_sl_tp?: boolean;
           telegram_chat_id?: string | null;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           channel_email?: boolean;
@@ -1714,7 +1753,7 @@ export type Database = {
           take_profit_type?: string | null;
           trailing_sl_enabled?: boolean;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           allowed_source_ids?: string[] | null;
@@ -1778,7 +1817,7 @@ export type Database = {
           created_at?: string;
           id?: string;
           role: Database["public"]["Enums"]["app_role"];
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           created_at?: string;
@@ -1811,7 +1850,7 @@ export type Database = {
           max_open_positions?: number | null;
           symbol?: string | null;
           updated_at?: string;
-          user_id: string;
+          user_id?: string;
         };
         Update: {
           asset_class?: string | null;
@@ -1892,7 +1931,7 @@ export type TablesInsert<
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
@@ -1916,7 +1955,7 @@ export type TablesUpdate<
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
@@ -1940,15 +1979,13 @@ export type Enums<
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"])
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never;
+  : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
@@ -1956,15 +1993,13 @@ export type CompositeTypes<
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    ? keyof (DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"])
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never;
+  : never;
 
 export const Constants = {
   public: {
