@@ -127,7 +127,7 @@ function Page() {
       const a = document.createElement("a");
       a.href = url;
       const range = startDate || endDate ? `${startDate || "start"}-${endDate || "end"}` : "all";
-      a.download = `hermes-trade-history-${range}.csv`;
+      a.download = `tred-assistant-trade-history-${range}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
