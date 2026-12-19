@@ -352,6 +352,7 @@ function PreTradeOdds() {
   const [target, setTarget] = useState("");
   const [horizon, setHorizon] = useState("12");
   const [lookback, setLookback] = useState("45");
+  const [timeframe, setTimeframe] = useState<"5m" | "15m" | "1h">("5m");
   const [seed, setSeed] = useState("");
 
   const run = useMutation({
@@ -365,6 +366,7 @@ function PreTradeOdds() {
           target: Number(target),
           horizon_hours: Number(horizon) || 12,
           lookback_days: Number(lookback) || 45,
+          timeframe,
           seed: seed.trim() ? Number(seed) : undefined,
         },
       }),
@@ -380,8 +382,8 @@ function PreTradeOdds() {
         </h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
           Replays your planned trade thousands of times from {symbol || "the symbol"}&apos;s own
-          recent 5-minute bars (matched by time of day), then re-runs the same plan on every past
-          day. A reality check before you risk a dollar — a simulation, not a prediction.
+          recent bars (matched by time of day — 5m, 15m or 1h), then re-runs the same plan on every
+          past day. A reality check before you risk a dollar — a simulation, not a prediction.
         </p>
       </div>
 
@@ -463,6 +465,19 @@ function PreTradeOdds() {
           />
         </div>
         <div>
+          <Label htmlFor="odds_tf">Timeframe</Label>
+          <Select value={timeframe} onValueChange={(v) => setTimeframe(v as "5m" | "15m" | "1h")}>
+            <SelectTrigger id="odds_tf">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="5m">5m bars</SelectItem>
+              <SelectItem value="15m">15m bars</SelectItem>
+              <SelectItem value="1h">1h bars</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
           <Label htmlFor="odds_seed">Seed (optional)</Label>
           <Input
             id="odds_seed"
@@ -534,7 +549,7 @@ function PreTradeOdds() {
           <p className="text-xs text-muted-foreground">
             Same relative plan from the same time of day on the last {r.history.days} days: target{" "}
             {r.history.target} · stop {r.history.stop} · neither {r.history.neither}. Pool:{" "}
-            {r.days_used} full days of 5m bars ({r.lookback_days}-day lookback), {r.replays}{" "}
+            {r.days_used} full days of {r.timeframe} bars ({r.lookback_days}-day lookback), {r.replays}{" "}
             replays, seed {r.seed}. Earnings-style surprises, wicks and halts can do what the
             lookback never did — treat this as a reality check, never a promise.
           </p>
