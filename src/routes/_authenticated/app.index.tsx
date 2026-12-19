@@ -29,6 +29,7 @@ import {
   listMyPriceAlerts,
   createPriceAlert,
   deletePriceAlert,
+  rearmPriceAlert,
 } from "@/lib/priceAlerts.functions";
 import { computeSetupSteps } from "@/lib/setupChecklist";
 import { DashboardCharts } from "@/components/DashboardCharts";
@@ -41,6 +42,7 @@ import {
   Circle,
   CreditCard,
   Network,
+  RotateCcw,
   Trash2,
   Wallet,
   X,
@@ -100,6 +102,16 @@ function PriceAlertsCard() {
       qc.invalidateQueries({ queryKey: ["my-price-alerts"] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to remove"),
+  });
+
+  const rearmFn = useServerFn(rearmPriceAlert);
+  const rearm = useMutation({
+    mutationFn: (id: string) => rearmFn({ data: { id } }),
+    onSuccess: () => {
+      toast.success("Alert re-armed — it will fire again");
+      qc.invalidateQueries({ queryKey: ["my-price-alerts"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to re-arm"),
   });
 
   return (
@@ -172,9 +184,22 @@ function PriceAlertsCard() {
                   {dir} {Number(a.price).toLocaleString()}
                 </span>
                 {a.status === "triggered" ? (
-                  <Badge variant="secondary" className="ml-auto">
-                    Triggered{a.triggered_price != null && ` @ ${Number(a.triggered_price).toLocaleString()}`}
-                  </Badge>
+                  <>
+                    <Badge variant="secondary" className="ml-auto">
+                      Triggered{a.triggered_price != null && ` @ ${Number(a.triggered_price).toLocaleString()}`}
+                    </Badge>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 text-muted-foreground hover:text-primary"
+                      onClick={() => rearm.mutate(a.id)}
+                      disabled={rearm.isPending}
+                      aria-label="Re-arm alert"
+                      title="Re-arm — fire again on the next cross"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                    </Button>
+                  </>
                 ) : (
                   <Badge variant="outline" className="ml-auto">Active</Badge>
                 )}
