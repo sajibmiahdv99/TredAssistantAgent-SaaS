@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery, useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Download } from "lucide-react";
+import { Download, StickyNote } from "lucide-react";
 import { PageHeader, EmptyState } from "@/components/PageHeader";
 import {
   Table,
@@ -13,13 +13,26 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { listOrderHistory, exportTradeHistory } from "@/lib/user.functions";
+import { listMyTradeNotes, upsertTradeNote } from "@/lib/tradeNotes.functions";
+import { notesByOrderId, notePreview } from "@/lib/tradeNotes";
 
 const opts = queryOptions({ queryKey: ["order-history"], queryFn: () => listOrderHistory() });
+const notesOpts = queryOptions({
+  queryKey: ["my-trade-notes"],
+  queryFn: () => listMyTradeNotes(),
+});
 
 export const Route = createFileRoute("/_authenticated/app/trade-history")({
   loader: ({ context }) => context.queryClient.ensureQueryData(opts),
@@ -50,6 +63,12 @@ function toIsoEnd(d: string): string | null {
 function Page() {
   const { data } = useSuspenseQuery(opts);
   const exportFn = useServerFn(exportTradeHistory);
+  const qc = useQueryClient();
+  const { data: noteRows = [] } = useQuery(notesOpts);
+  const notes = notesByOrderId(noteRows);
+  const saveNoteFn = useServerFn(upsertTradeNote);
+  const [noteOrder, setNoteOrder] = useState<{ id: string; symbol: string } | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [summary, setSummary] = useState<{
@@ -61,6 +80,21 @@ function Page() {
   } | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [exporting, setExporting] = useState(false);
+
+  const saveNote = useMutation({
+    mutationFn: (input: { order_id: string; note: string }) => saveNoteFn({ data: input }),
+    onSuccess: (res) => {
+      toast.success(res.deleted ? "Note removed" : "Note saved");
+      qc.invalidateQueries({ queryKey: ["my-trade-notes"] });
+      setNoteOrder(null);
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed to save note"),
+  });
+
+  function openNoteEditor(orderId: string, symbol: string) {
+    setNoteDraft(notes.get(orderId) ?? "");
+    setNoteOrder({ id: orderId, symbol });
+  }
 
   async function fetchExport() {
     return exportFn({
@@ -213,35 +247,85 @@ function Page() {
                 <TableHead>Exit</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>P&amp;L</TableHead>
+                <TableHead>Note</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.map((o) => (
-                <TableRow key={o.id}>
-                  <TableCell className="text-xs text-muted-foreground">
-                    {new Date(o.created_at).toLocaleString()}
-                  </TableCell>
-                  <TableCell className="font-medium">{o.symbol}</TableCell>
-                  <TableCell>
-                    <span className={o.side === "buy" ? "text-emerald-400" : "text-red-400"}>
-                      {o.side?.toUpperCase()}
-                    </span>
-                  </TableCell>
-                  <TableCell>{o.quantity}</TableCell>
-                  <TableCell>{o.price ?? "-"}</TableCell>
-                  <TableCell>{o.fill_price ?? "-"}</TableCell>
-                  <TableCell className="text-xs uppercase">{o.status}</TableCell>
-                  <TableCell
-                    className={Number(o.pnl ?? 0) >= 0 ? "text-emerald-400" : "text-red-400"}
-                  >
-                    {Number(o.pnl ?? 0).toFixed(2)}
-                  </TableCell>
-                </TableRow>
-              ))}
+              {data.map((o) => {
+                const note = notes.get(o.id);
+                return (
+                  <TableRow key={o.id}>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {new Date(o.created_at).toLocaleString()}
+                    </TableCell>
+                    <TableCell className="font-medium">{o.symbol}</TableCell>
+                    <TableCell>
+                      <span className={o.side === "buy" ? "text-emerald-400" : "text-red-400"}>
+                        {o.side?.toUpperCase()}
+                      </span>
+                    </TableCell>
+                    <TableCell>{o.quantity}</TableCell>
+                    <TableCell>{o.price ?? "-"}</TableCell>
+                    <TableCell>{o.fill_price ?? "-"}</TableCell>
+                    <TableCell className="text-xs uppercase">{o.status}</TableCell>
+                    <TableCell
+                      className={Number(o.pnl ?? 0) >= 0 ? "text-emerald-400" : "text-red-400"}
+                    >
+                      {Number(o.pnl ?? 0).toFixed(2)}
+                    </TableCell>
+                    <TableCell>
+                      <button
+                        type="button"
+                        onClick={() => openNoteEditor(o.id, o.symbol)}
+                        className="flex max-w-48 items-center gap-1.5 text-left text-xs text-muted-foreground hover:text-foreground"
+                        title={note ?? "Add a note"}
+                      >
+                        <StickyNote
+                          className={`h-3.5 w-3.5 shrink-0 ${note ? "text-primary" : ""}`}
+                        />
+                        <span className="truncate">{note ? notePreview(note) : "Add note"}</span>
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </div>
       )}
+
+      <Dialog open={noteOrder !== null} onOpenChange={(open) => !open && setNoteOrder(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Trade note — {noteOrder?.symbol}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Textarea
+              value={noteDraft}
+              onChange={(e) => setNoteDraft(e.target.value)}
+              placeholder="Why did you take this trade? What did you learn?"
+              rows={5}
+              maxLength={3000}
+            />
+            <p className="text-xs text-muted-foreground">
+              Saved privately to your journal. Clear the text to remove the note.
+            </p>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setNoteOrder(null)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={() =>
+                  noteOrder && saveNote.mutate({ order_id: noteOrder.id, note: noteDraft })
+                }
+                disabled={saveNote.isPending}
+              >
+                {saveNote.isPending ? "Saving…" : "Save note"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
