@@ -7,6 +7,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { parseSignal, PARSER_VERSION, type ParsedSignal } from "@/lib/parser/signalParser";
 import { evaluateRisk } from "@/lib/risk/riskEngine";
+import { trailingActivation } from "@/lib/trailingStop";
 
 // ---- Market-aware balance basis -------------------------------------------
 // The app executes USD-M/perpetual positions. A signal with no explicit
@@ -365,6 +366,13 @@ export async function fanOutToSubscribers(params: {
             leverage: decision.leverage,
             status: "queued",
             idempotency_key: key,
+            // Auto-activate trailing from the user's preference; the signal's
+            // entry→SL width becomes the trail distance (never invented).
+            ...trailingActivation({
+              enabled: s.trailing_sl_enabled,
+              entry: lvl.price,
+              stopLoss: parsed.stopLoss,
+            }),
           },
           { onConflict: "idempotency_key", ignoreDuplicates: true },
         )
@@ -562,7 +570,7 @@ export async function ingestSignalForPersonalChannel(
   const { data: userRisk } = await supabaseAdmin
     .from("user_risk_settings")
     .select(
-      "default_exchange_account_id,entry_mode,entry_levels_count,entry_range_percent,entry_distribution",
+      "default_exchange_account_id,entry_mode,entry_levels_count,entry_range_percent,entry_distribution,trailing_sl_enabled",
     )
     .eq("user_id", channel.user_id)
     .maybeSingle();
@@ -648,6 +656,13 @@ export async function ingestSignalForPersonalChannel(
           leverage,
           status: "queued",
           idempotency_key: key,
+          // Same trailing auto-activation as the marketplace fan-out: honor
+          // the owner's preference, trail by the effective entry→SL width.
+          ...trailingActivation({
+            enabled: userRisk?.trailing_sl_enabled,
+            entry: lvl.price,
+            stopLoss: sl,
+          }),
         },
         { onConflict: "idempotency_key", ignoreDuplicates: true },
       )
