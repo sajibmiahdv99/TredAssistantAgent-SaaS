@@ -22,6 +22,11 @@ export function shouldTrigger(
   return direction === "above" ? markPrice >= alertPrice : markPrice <= alertPrice;
 }
 
+/** Only a triggered alert can be re-armed; active/cancelled stay untouched. */
+export function canRearm(alert: { status: string }): boolean {
+  return alert.status === "triggered";
+}
+
 export function formatAlertMessage(input: {
   symbol: string;
   direction: AlertDirection;

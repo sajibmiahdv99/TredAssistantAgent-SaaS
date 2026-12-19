@@ -60,3 +60,21 @@ export const deletePriceAlert = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const rearmPriceAlert = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    // Guarded flip: only a triggered alert returns to active, so a retry or
+    // a race with the checker can never resurrect the wrong state.
+    const { data: rows, error } = await context.supabase
+      .from("price_alerts")
+      .update({ status: "active", triggered_at: null, triggered_price: null })
+      .eq("id", data.id)
+      .eq("user_id", context.userId)
+      .eq("status", "triggered")
+      .select("id");
+    if (error) throw new Error(error.message);
+    if (!rows?.length) throw new Error("Only a triggered alert can be re-armed");
+    return { ok: true };
+  });

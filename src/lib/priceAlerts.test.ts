@@ -3,6 +3,7 @@ import {
   normalizeAlertSymbol,
   isValidAlertSymbol,
   shouldTrigger,
+  canRearm,
   formatAlertMessage,
 } from "./priceAlerts";
 
@@ -64,5 +65,13 @@ describe("formatAlertMessage", () => {
   it("omits the note suffix when empty", () => {
     const m = formatAlertMessage({ symbol: "SOLUSDT", direction: "above", price: 200, mark: 201, note: "  " });
     expect(m.body).not.toContain("Note:");
+  });
+});
+
+describe("canRearm", () => {
+  it("allows re-arming only a triggered alert", () => {
+    expect(canRearm({ status: "triggered" })).toBe(true);
+    expect(canRearm({ status: "active" })).toBe(false);
+    expect(canRearm({ status: "cancelled" })).toBe(false);
   });
 });
