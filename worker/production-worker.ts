@@ -162,10 +162,13 @@ schedule("positions", 15_000, async () => {
 schedule("balances", 300_000, () => hook("sync-balances"));
 schedule("notifications", 60_000, () => hook("dispatch-notifications"));
 schedule("price-alerts", 60_000, () => hook("check-price-alerts"));
+// The hook itself enforces one digest per user per UTC day; the 30-minute
+// tick just bounds how late in the day it can arrive.
+schedule("daily-summary", 1_800_000, () => hook("daily-summary"));
 schedule("backtests", 300_000, () => hook("run-backtests"));
 schedule("channels", 30_000, () => pollSignalChannelsOnce());
 schedule("payments", 60_000, () => confirmPendingCryptoPayments());
-console.log("[production-worker] ready: orders, positions, balances, notifications, price-alerts, backtests, channels, payments");
+console.log("[production-worker] ready: orders, positions, balances, notifications, price-alerts, daily-summary, backtests, channels, payments");
 
 async function shutdown(): Promise<void> {
   if (stopping) return;
