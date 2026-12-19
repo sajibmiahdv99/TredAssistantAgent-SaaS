@@ -387,6 +387,7 @@ const oddsSchema = z
     target: z.number().positive(),
     lookback_days: z.number().int().min(10).max(90).default(45),
     horizon_hours: z.number().min(1).max(48).default(12),
+    timeframe: z.enum(["5m", "15m", "1h"]).default("5m"),
     replays: z.number().int().min(500).max(20_000).default(10_000),
     seed: z.number().int().min(0).max(2 ** 31 - 1).optional(),
   })
@@ -407,8 +408,9 @@ const oddsSchema = z
 
 /**
  * Monte Carlo pre-trade odds: replays the planned trade thousands of times
- * from the symbol's own recent 5m bars (time-of-day matched) and re-runs the
- * same relative plan on every past day. Stateless — nothing is persisted.
+ * from the symbol's own recent bars (time-of-day matched, 5m/15m/1h) and
+ * re-runs the same relative plan on every past day. Stateless — nothing is
+ * persisted.
  */
 export const simulateTradeOdds = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -424,5 +426,6 @@ export const simulateTradeOdds = createServerFn({ method: "POST" })
       horizonHours: data.horizon_hours,
       replays: data.replays,
       seed: data.seed,
+      timeframe: data.timeframe,
     });
   });

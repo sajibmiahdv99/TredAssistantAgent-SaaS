@@ -6,6 +6,7 @@ import {
   runHistory,
   verdict,
   pct,
+  slotConfigFor,
   SLOT_MS,
   SLOTS_PER_DAY,
   type SlotPool,
@@ -239,5 +240,73 @@ describe("pct", () => {
     expect(pct(a, 0)).toBe(1);
     expect(pct(a, 0.5)).toBe(51);
     expect(pct(a, 0.99)).toBe(100);
+  });
+});
+
+describe("slotConfigFor", () => {
+  it("maps timeframes to slot geometry", () => {
+    expect(slotConfigFor("5m")).toEqual({ slotMs: 300_000, slotsPerDay: 288 });
+    expect(slotConfigFor("15m")).toEqual({ slotMs: 900_000, slotsPerDay: 96 });
+    expect(slotConfigFor("1h")).toEqual({ slotMs: 3_600_000, slotsPerDay: 24 });
+  });
+});
+
+describe("multi-timeframe pools", () => {
+  /** Full UTC days of synthetic bars at an arbitrary slot size. */
+  function makeCandlesTf(days: number, day0Start: number, slotMs: number): Candle[] {
+    const perDay = 86_400_000 / slotMs;
+    const out: Candle[] = [];
+    let price = 100;
+    for (let d = 0; d < days; d++) {
+      for (let s = 0; s < perDay; s++) {
+        const t = day0Start + d * 86_400_000 + s * slotMs;
+        const wiggle = Math.sin((d * perDay + s) / 7) * 0.4;
+        const o = price;
+        const c = price + wiggle;
+        out.push({ t, o, h: Math.max(o, c) + 0.2, l: Math.min(o, c) - 0.2, c, v: 1 });
+        price = c;
+      }
+    }
+    return out;
+  }
+
+  it("builds a 15m pool with 96 slots per day", () => {
+    const cfg = slotConfigFor("15m");
+    const pool = buildSlotPool(makeCandlesTf(12, DAY0, cfg.slotMs), NOW, cfg);
+    expect(pool).not.toBeNull();
+    expect(pool!.days).toBe(12);
+    expect(pool!.ratios).toHaveLength(96);
+    expect(pool!.bars).toHaveLength(12 * 96);
+  });
+
+  it("rejects 5m-shaped data under a 15m config", () => {
+    // 288 bars/day is not a complete 15m day, so no day qualifies.
+    const pool = buildSlotPool(makeCandles(12, DAY0), NOW, slotConfigFor("15m"));
+    expect(pool).toBeNull();
+  });
+
+  it("runs simulations and history on a 1h pool", () => {
+    const cfg = slotConfigFor("1h");
+    const pool = buildSlotPool(makeCandlesTf(12, DAY0, cfg.slotMs), NOW, cfg)!;
+    const sim = runSimulation(
+      pool,
+      { side: "long", entry: 100, stop: 98, target: 104, entrySlot: 10, horizonBars: 12, replays: 500, seed: 7 },
+      cfg,
+    );
+    expect(sim.target + sim.stop + sim.neither).toBe(500);
+    const hist = runHistory(
+      pool,
+      { side: "long", entry: 100, stop: 98, target: 104, entrySlot: 10, horizonBars: 12 },
+      cfg,
+    );
+    expect(hist.days).toBeGreaterThan(0);
+    expect(hist.target + hist.stop + hist.neither).toBe(hist.days);
+  });
+
+  it("default config matches the explicit 5m config", () => {
+    const candles = makeCandles(12, DAY0);
+    const a = buildSlotPool(candles, NOW);
+    const b = buildSlotPool(candles, NOW, slotConfigFor("5m"));
+    expect(a).toEqual(b);
   });
 });
