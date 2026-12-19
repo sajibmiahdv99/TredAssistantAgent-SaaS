@@ -2,7 +2,8 @@
 // Algorithm adapted from the MIT-licensed day-trader-skill Time Machine
 // (github.com/Jakeschincariol/day-trader-skill, (c) Jake Schincariol).
 // Crypto is 24/7, so there are no exchange sessions: instead of pooling bars
-// by slot within a NYSE day, we pool by slot within a UTC day (288 × 5m).
+// by slot within a NYSE day, we pool by slot within a UTC day (288 × 5m,
+// 96 × 15m or 24 × 1h depending on the chosen timeframe).
 // Data: existing Binance klines fetcher. Pure TS, worker-safe, no secrets.
 
 import { fetchCandles, type Candle } from "./historicalData.server";
@@ -10,6 +11,17 @@ import { fetchCandles, type Candle } from "./historicalData.server";
 export const SLOT_MS = 5 * 60_000;
 export const SLOTS_PER_DAY = 288;
 export const MIN_FULL_DAYS = 10;
+
+export type OddsTimeframe = "5m" | "15m" | "1h";
+export type SlotConfig = { slotMs: number; slotsPerDay: number };
+
+const DEFAULT_CFG: SlotConfig = { slotMs: SLOT_MS, slotsPerDay: SLOTS_PER_DAY };
+
+/** Slot geometry for a bar timeframe (5m → 288, 15m → 96, 1h → 24 slots/UTC day). */
+export function slotConfigFor(tf: OddsTimeframe): SlotConfig {
+  const slotMs = tf === "15m" ? 15 * 60_000 : tf === "1h" ? 60 * 60_000 : SLOT_MS;
+  return { slotMs, slotsPerDay: 86_400_000 / slotMs };
+}
 
 export type Side = "long" | "short";
 
@@ -38,7 +50,11 @@ export function mulberry32(seed: number): () => number {
  * Group candles into UTC days, keep only gap-free full days strictly before
  * today, and build per-slot ratio pools ((o,h,l,c) / previous close).
  */
-export function buildSlotPool(candles: Candle[], nowMs: number): SlotPool | null {
+export function buildSlotPool(
+  candles: Candle[],
+  nowMs: number,
+  cfg: SlotConfig = DEFAULT_CFG,
+): SlotPool | null {
   const byDay = new Map<number, Candle[]>();
   for (const k of candles) {
     const day = Math.floor(k.t / 86_400_000);
@@ -52,11 +68,11 @@ export function buildSlotPool(candles: Candle[], nowMs: number): SlotPool | null
   const full: Candle[][] = [];
   for (const d of dayKeys) {
     const bars = byDay.get(d)!;
-    if (bars.length !== SLOTS_PER_DAY) continue;
+    if (bars.length !== cfg.slotsPerDay) continue;
     let ok = true;
     const dayStart = d * 86_400_000;
     for (let i = 0; i < bars.length; i++) {
-      if (bars[i].t !== dayStart + i * SLOT_MS) {
+      if (bars[i].t !== dayStart + i * cfg.slotMs) {
         ok = false;
         break;
       }
@@ -65,13 +81,13 @@ export function buildSlotPool(candles: Candle[], nowMs: number): SlotPool | null
   }
   if (full.length < 2) return null;
 
-  const ratios: RatioBar[][] = Array.from({ length: SLOTS_PER_DAY }, () => []);
+  const ratios: RatioBar[][] = Array.from({ length: cfg.slotsPerDay }, () => []);
   const bars: RatioBar[] = [];
   for (let di = 0; di < full.length; di++) {
     const dayBars = full[di];
-    for (let s = 0; s < SLOTS_PER_DAY; s++) {
+    for (let s = 0; s < cfg.slotsPerDay; s++) {
       const prevClose =
-        s > 0 ? dayBars[s - 1].c : di > 0 ? full[di - 1][SLOTS_PER_DAY - 1].c : dayBars[0].o;
+        s > 0 ? dayBars[s - 1].c : di > 0 ? full[di - 1][cfg.slotsPerDay - 1].c : dayBars[0].o;
       const b = dayBars[s];
       ratios[s].push({
         o: b.o / prevClose,
@@ -107,7 +123,11 @@ export type SimResult = {
 };
 
 /** Replay the rest of the "day" forward `replays` times from the entry. */
-export function runSimulation(pool: SlotPool, inp: SimInput): SimResult {
+export function runSimulation(
+  pool: SlotPool,
+  inp: SimInput,
+  cfg: SlotConfig = DEFAULT_CFG,
+): SimResult {
   const rng = mulberry32(inp.seed);
   const win = inp.window ?? 6;
   const risk = Math.abs(inp.entry - inp.stop);
@@ -123,9 +143,9 @@ export function runSimulation(pool: SlotPool, inp: SimInput): SimResult {
     let price = inp.entry;
     let outcome: "target" | "stop" | "neither" = "neither";
     for (let i = 1; i <= inp.horizonBars; i++) {
-      const base = (inp.entrySlot + i) % SLOTS_PER_DAY;
+      const base = (inp.entrySlot + i) % cfg.slotsPerDay;
       const jitter = Math.floor(rng() * (2 * win + 1)) - win;
-      const slot = (base + jitter + SLOTS_PER_DAY) % SLOTS_PER_DAY;
+      const slot = (base + jitter + cfg.slotsPerDay) % cfg.slotsPerDay;
       const dayBars = pool.ratios[slot];
       const bar = dayBars[Math.floor(rng() * dayBars.length)];
       const h = price * bar.h;
@@ -215,6 +235,7 @@ export function runHistory(
     entrySlot: number;
     horizonBars: number;
   },
+  cfg: SlotConfig = DEFAULT_CFG,
 ): HistoryResult {
   const stopDist = Math.abs(inp.entry - inp.stop) / inp.entry;
   const targetDist = Math.abs(inp.target - inp.entry) / inp.entry;
@@ -225,7 +246,7 @@ export function runHistory(
   let used = 0;
 
   for (let d = 0; d < pool.days; d++) {
-    const start = d * SLOTS_PER_DAY + inp.entrySlot;
+    const start = d * cfg.slotsPerDay + inp.entrySlot;
     if (start + inp.horizonBars >= bars.length) continue; // need a full horizon of real bars
     used++;
     const ep = bars[start].c;
@@ -264,6 +285,7 @@ export function runHistory(
 export type OddsResult = {
   symbol: string;
   side: Side;
+  timeframe: OddsTimeframe;
   entry: number;
   stop: number;
   target: number;
@@ -300,41 +322,52 @@ export async function simulateOdds(args: {
   horizonHours: number;
   replays: number;
   seed?: number;
+  timeframe?: OddsTimeframe;
 }): Promise<OddsResult> {
-  // Round to the slot boundary so repeated checks within a 5m window share
+  const tf = args.timeframe ?? "5m";
+  const cfg = slotConfigFor(tf);
+  // Round to the slot boundary so repeated checks within a window share
   // the klines cache instead of refetching ~13k bars every call.
-  const now = Math.floor(Date.now() / SLOT_MS) * SLOT_MS;
+  const now = Math.floor(Date.now() / cfg.slotMs) * cfg.slotMs;
   const from = now - args.lookbackDays * 86_400_000;
-  const candles = await fetchCandles(args.symbol, "5m", from, now);
-  const pool = buildSlotPool(candles, now);
+  const candles = await fetchCandles(args.symbol, tf, from, now);
+  const pool = buildSlotPool(candles, now, cfg);
   if (!pool || pool.days < MIN_FULL_DAYS) {
     throw new Error(
-      `Not enough history for ${args.symbol}: need at least ${MIN_FULL_DAYS} full days of 5m bars, got ${pool?.days ?? 0}.`,
+      `Not enough history for ${args.symbol}: need at least ${MIN_FULL_DAYS} full days of ${tf} bars, got ${pool?.days ?? 0}.`,
     );
   }
 
   const seed = args.seed ?? Math.floor(Math.random() * 2 ** 31);
-  const entrySlot = Math.floor((now % 86_400_000) / SLOT_MS);
-  const horizonBars = Math.max(1, Math.round(args.horizonHours * 12));
+  const entrySlot = Math.floor((now % 86_400_000) / cfg.slotMs);
+  const horizonBars = Math.max(1, Math.round((args.horizonHours * 3_600_000) / cfg.slotMs));
 
-  const sim = runSimulation(pool, {
-    side: args.side,
-    entry: args.entry,
-    stop: args.stop,
-    target: args.target,
-    entrySlot,
-    horizonBars,
-    replays: args.replays,
-    seed,
-  });
-  const history = runHistory(pool, {
-    side: args.side,
-    entry: args.entry,
-    stop: args.stop,
-    target: args.target,
-    entrySlot,
-    horizonBars,
-  });
+  const sim = runSimulation(
+    pool,
+    {
+      side: args.side,
+      entry: args.entry,
+      stop: args.stop,
+      target: args.target,
+      entrySlot,
+      horizonBars,
+      replays: args.replays,
+      seed,
+    },
+    cfg,
+  );
+  const history = runHistory(
+    pool,
+    {
+      side: args.side,
+      entry: args.entry,
+      stop: args.stop,
+      target: args.target,
+      entrySlot,
+      horizonBars,
+    },
+    cfg,
+  );
 
   const risk = Math.abs(args.entry - args.stop);
   const rewardR = Math.abs(args.target - args.entry) / risk;
@@ -343,6 +376,7 @@ export async function simulateOdds(args: {
   return {
     symbol: args.symbol,
     side: args.side,
+    timeframe: tf,
     entry: args.entry,
     stop: args.stop,
     target: args.target,
