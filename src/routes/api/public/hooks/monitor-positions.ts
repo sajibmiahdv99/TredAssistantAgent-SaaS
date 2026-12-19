@@ -2,6 +2,7 @@
 // Also updates trailing-stop watermarks when enabled.
 // Auth: requires CRON_SECRET in `x-cron-secret` header.
 import { createFileRoute } from "@tanstack/react-router";
+import { isLongSide, isTrailingStopOut, nextTrailingState } from "@/lib/trailingStop";
 
 function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -34,17 +35,12 @@ type OrderRow = {
   tp_levels_hit: number | null;
 };
 
-function isLong(side: string): boolean {
-  const s = side.toUpperCase();
-  return s === "BUY" || s === "LONG";
-}
-
 function computePnl(o: OrderRow, exitPrice: number): number {
   const entry = Number(o.fill_price ?? o.price ?? 0);
   const qty = Number(o.filled_quantity ?? o.quantity ?? 0);
   const lev = Math.max(1, Number(o.leverage ?? 1));
   if (!entry || !qty) return 0;
-  const dir = isLong(o.side) ? 1 : -1;
+  const dir = isLongSide(o.side) ? 1 : -1;
   return dir * (exitPrice - entry) * qty * lev;
 }
 
@@ -131,7 +127,7 @@ export const Route = createFileRoute("/api/public/hooks/monitor-positions")({
             continue;
           }
 
-          const long = isLong(o.side);
+          const long = isLongSide(o.side);
 
           // 0) Multi-TP scale-out (TP-laddering): partial close at intermediate TP levels.
           // tp_levels = ordered array [{price, pct}, ...]; tp_levels_hit = count already triggered.
@@ -183,6 +179,14 @@ export const Route = createFileRoute("/api/public/hooks/monitor-positions")({
 
           if (hit) {
             const pnl = computePnl(o, price);
+            // A ratcheted trailing order closing on SL is a trailing stop-out,
+            // not a plain stop-loss — label it so history reads correctly.
+            const trailingOut = isTrailingStopOut({
+              hit,
+              trailingActive: o.trailing_stop_active,
+              watermark:
+                o.trailing_high_watermark != null ? Number(o.trailing_high_watermark) : null,
+            });
             const { error: upErr } = await supabaseAdmin
               .from("orders")
               .update({
@@ -198,18 +202,22 @@ export const Route = createFileRoute("/api/public/hooks/monitor-positions")({
             await supabaseAdmin.from("order_events").insert({
               order_id: o.id,
               user_id: o.user_id,
-              event_type: hit === "tp" ? "tp_hit" : "sl_hit",
+              event_type: trailingOut ? "trailing_stop_hit" : hit === "tp" ? "tp_hit" : "sl_hit",
               from_status: "filled",
               to_status: "closed",
-              payload: { exit_price: price, pnl, monitor: true },
+              payload: { exit_price: price, pnl, monitor: true, trailing: trailingOut },
             });
-            // Best-effort: emit in-app notification
+            // Best-effort: emit in-app notification (evt_sl_tp preference gates it)
             await supabaseAdmin
               .from("notifications")
               .insert({
                 user_id: o.user_id,
-                event_type: hit === "tp" ? "evt_sl_tp" : "evt_sl_tp",
-                title: hit === "tp" ? "Take-profit hit" : "Stop-loss hit",
+                event_type: "evt_sl_tp",
+                title: trailingOut
+                  ? "Trailing stop hit"
+                  : hit === "tp"
+                    ? "Take-profit hit"
+                    : "Stop-loss hit",
                 body: `${o.symbol} ${o.side} closed at ${price} (PnL: ${pnl.toFixed(2)})`,
               })
               .then(
@@ -220,44 +228,21 @@ export const Route = createFileRoute("/api/public/hooks/monitor-positions")({
             continue;
           }
 
-          // 2) Trailing stop watermark update
+          // 2) Trailing stop watermark ratchet (pure logic: lib/trailingStop)
           if (o.trailing_stop_active && o.trailing_stop_distance != null) {
-            const dist = Number(o.trailing_stop_distance);
-            const wm = o.trailing_high_watermark != null ? Number(o.trailing_high_watermark) : null;
-            let newWm = wm;
-            let newSl = o.stop_loss != null ? Number(o.stop_loss) : null;
-            let changed = false;
+            const next = nextTrailingState({
+              side: o.side,
+              price,
+              distance: Number(o.trailing_stop_distance),
+              watermark:
+                o.trailing_high_watermark != null ? Number(o.trailing_high_watermark) : null,
+              stopLoss: o.stop_loss != null ? Number(o.stop_loss) : null,
+            });
 
-            if (long) {
-              if (wm == null || price > wm) {
-                newWm = price;
-                changed = true;
-              }
-              if (newWm != null) {
-                const candidate = newWm - dist;
-                if (newSl == null || candidate > newSl) {
-                  newSl = candidate;
-                  changed = true;
-                }
-              }
-            } else {
-              if (wm == null || price < wm) {
-                newWm = price;
-                changed = true;
-              }
-              if (newWm != null) {
-                const candidate = newWm + dist;
-                if (newSl == null || candidate < newSl) {
-                  newSl = candidate;
-                  changed = true;
-                }
-              }
-            }
-
-            if (changed) {
+            if (next.changed) {
               await supabaseAdmin
                 .from("orders")
-                .update({ trailing_high_watermark: newWm, stop_loss: newSl })
+                .update({ trailing_high_watermark: next.watermark, stop_loss: next.stopLoss })
                 .eq("id", o.id);
               await supabaseAdmin.from("order_events").insert({
                 order_id: o.id,
@@ -265,7 +250,7 @@ export const Route = createFileRoute("/api/public/hooks/monitor-positions")({
                 event_type: "trailing_update",
                 from_status: "filled",
                 to_status: "filled",
-                payload: { price, watermark: newWm, stop_loss: newSl },
+                payload: { price, watermark: next.watermark, stop_loss: next.stopLoss },
               });
               results.trailing_updated++;
             }
