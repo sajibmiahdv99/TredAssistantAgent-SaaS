@@ -14,6 +14,7 @@ function makeResult(target: number, stop: number): OddsResult {
   return {
     symbol: "BTCUSDT",
     side: "long",
+    timeframe: "5m",
     entry: 100,
     stop: 98,
     target: 102,
