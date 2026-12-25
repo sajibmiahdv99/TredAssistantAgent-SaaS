@@ -127,26 +127,44 @@
   }
 }
 
-/* Cornix-style light marketing theme — applied by wrapping public landing content */
+/* Figma "Premium SaaS landing page" (webocean) marketing theme — applied by
+   wrapping public content. Dark navy + purple gradient, Satoshi headings. */
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap");
 .theme-cornix {
-  --background: #f7f9fc;
-  --foreground: #0b1220;
-  --card: #ffffff;
-  --card-foreground: #0b1220;
-  --popover: #ffffff;
-  --popover-foreground: #0b1220;
-  --secondary: #eef2f8;
-  --secondary-foreground: #0b1220;
-  --muted: #eef2f8;
-  --muted-foreground: #5b6676;
-  --accent: #edf2fb;
-  --accent-foreground: #0b1220;
-  --primary: #2563eb;
+  --background: #060b27;
+  --foreground: #f6f6f7;
+  --card: #0e1330;
+  --card-foreground: #f6f6f7;
+  --popover: #151934;
+  --popover-foreground: #f6f6f7;
+  --secondary: #151934;
+  --secondary-foreground: #f6f6f7;
+  --muted: #151934;
+  --muted-foreground: #8f9bb7;
+  --accent: #151934;
+  --accent-foreground: #f6f6f7;
+  --primary: #7214ff;
   --primary-foreground: #ffffff;
-  --border: #e4e9f2;
-  --input: #cbd5e1;
-  --ring: #2563eb;
-  color-scheme: light;
+  --border: #282d45;
+  --input: #444c73;
+  --ring: #7214ff;
+  color-scheme: dark;
+}
+.theme-cornix h1,
+.theme-cornix h2,
+.theme-cornix h3 {
+  font-family: "Satoshi", "Inter", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+/* Purple-magenta gradient helpers from the Figma palette */
+.theme-cornix .bg-brand-gradient {
+  background: linear-gradient(135deg, #7214ff 0%, #b756fe 55%, #2d55fb 100%);
+}
+.theme-cornix .text-brand-gradient {
+  background: linear-gradient(120deg, #b756fe, #5865f2, #32cafd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Density helpers */
