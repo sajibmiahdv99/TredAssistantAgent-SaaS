@@ -160,7 +160,7 @@ function Sparkline() {
 function DashboardMock() {
   return (
     <div className="relative">
-      <div className="absolute -inset-4 -z-10 rounded-3xl bg-brand-gradient opacity-20 blur-2xl" />
+      <div className="absolute -inset-4 -z-10 rounded-3xl bg-brand-gradient opacity-35 blur-2xl" />
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
         <div className="flex items-center gap-2 border-b border-border px-4 py-3">
           <span className="h-2.5 w-2.5 rounded-full bg-destructive/70" />
@@ -177,7 +177,7 @@ function DashboardMock() {
           <div className="flex items-center justify-between">
             <div>
               <div className="text-xs text-muted-foreground">Today's PnL</div>
-              <div className="mt-0.5 text-2xl font-bold text-foreground">+$1,240.50</div>
+              <div className="mt-0.5 bg-gradient-to-r from-[#b756fe] via-[#7214ff] to-[#2d55fb] bg-clip-text text-2xl font-black text-transparent">+$1,240.50</div>
             </div>
             <div className="text-right">
               <div className="text-xs text-muted-foreground">Open positions</div>
@@ -229,7 +229,7 @@ function Landing() {
 
       {/* Hero — Figma design: left text, right dashboard mockup, purple radial glow */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_70%_20%,rgba(114,20,255,0.18),transparent_60%),radial-gradient(ellipse_40%_40%_at_20%_60%,rgba(50,202,253,0.10),transparent_60%)]" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_55%_at_70%_20%,rgba(114,20,255,0.30),transparent_60%),radial-gradient(ellipse_40%_40%_at_15%_65%,rgba(45,85,251,0.18),transparent_60%)]" />
         <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 pb-20 pt-16 md:pt-24 lg:grid-cols-2">
           <div className="text-center lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-[#b756fe]">
@@ -247,7 +247,7 @@ function Landing() {
               <Link
                 to="/auth"
                 search={{ mode: "signup" } as never}
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-gradient px-8 text-base font-semibold text-white shadow-lg shadow-primary/30 transition hover:opacity-90"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-brand-gradient px-8 text-base font-semibold text-white shadow-xl shadow-primary/50 transition hover:opacity-90"
               >
                 Start free trial <ArrowRight className="h-4 w-4" />
               </Link>
