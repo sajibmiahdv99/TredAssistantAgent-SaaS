@@ -44,6 +44,11 @@ const stats = [
 
 const features = [
   {
+    i: ShieldCheck,
+    t: "Adaptive Risk Engine",
+    d: "Per-trade %, daily loss, drawdown, cooldown, symbol caps, plus win/loss streak-aware sizing.",
+  },
+  {
     i: Radio,
     t: "Signal Intelligence",
     d: "Hybrid rules-plus-AI parser extracts symbol, side, entry, SL, and TP1/2/3 from any channel.",
@@ -52,11 +57,6 @@ const features = [
     i: Network,
     t: "Multi-Exchange",
     d: "Binance and Bybit today, OKX/KuCoin/MEXC rolling out. Unified adapter architecture.",
-  },
-  {
-    i: ShieldCheck,
-    t: "Adaptive Risk Engine",
-    d: "Per-trade %, daily loss, drawdown, cooldown, symbol caps, plus win/loss streak-aware sizing.",
   },
   {
     i: Activity,
@@ -75,8 +75,8 @@ const features = [
   },
   {
     i: Users,
-    t: "Affiliate Program",
-    d: "30% / 10% / 5% across three levels. Recurring monthly payouts in USDT or bank transfer.",
+    t: "Kill-Switch & Alerts",
+    d: "One-tap kill-switch halts new orders instantly. Fill, error and anomaly alerts by email or Telegram.",
   },
   {
     i: Clock,
@@ -133,9 +133,9 @@ function Landing() {
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.15),transparent_60%)]" />
         <div className="mx-auto max-w-7xl px-6 pt-20 pb-14 text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-            <Zap className="h-3 w-3" /> Now in beta
+            <Zap className="h-3 w-3" /> Early access — free paper trading
           </span>
-          <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-semibold tracking-tight md:text-6xl">
+          <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-semibold leading-[1.1] tracking-tight md:text-6xl">
             Automate your <span className="text-primary">signal trading</span> with risk you
             control.
           </h1>
@@ -143,17 +143,17 @@ function Landing() {
             AI TRED AGENT parses Telegram trading signals, enforces your risk rules, and executes across
             your exchange accounts — all in one workstation.
           </p>
-          <div className="mt-8 flex justify-center gap-3">
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               to="/auth"
               search={{ mode: "signup" } as never}
-              className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-7 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 hover:opacity-90"
             >
               Start free trial <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/pricing"
-              className="rounded-md border border-border px-5 py-2.5 text-sm font-medium hover:bg-accent"
+              className="inline-flex h-11 items-center rounded-md border border-border/60 bg-accent px-7 text-base font-medium hover:bg-accent/80"
             >
               See pricing
             </Link>
@@ -180,11 +180,11 @@ function Landing() {
         <p className="text-center text-xs uppercase tracking-widest text-muted-foreground">
           Trades on the venues you already use
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {exchanges.map((e) => (
             <div
               key={e}
-              className="text-2xl font-semibold text-muted-foreground/70 transition hover:text-foreground"
+              className="rounded-full border border-border/60 bg-card px-5 py-2 text-sm font-semibold text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
             >
               {e}
             </div>
@@ -207,7 +207,7 @@ function Landing() {
               className="rounded-xl border border-border bg-card p-6 transition hover:border-primary/40"
             >
               <f.i className="h-6 w-6 text-primary" />
-              <h3 className="mt-3 font-semibold">{f.t}</h3>
+              <h3 className="mt-3 text-lg font-semibold">{f.t}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
             </div>
           ))}
@@ -265,19 +265,27 @@ function Landing() {
 
       {/* CTA */}
       <section className="mx-auto max-w-4xl px-6 pb-24">
-        <div className="rounded-2xl border border-primary/30 bg-card p-10 text-center">
+        <div className="rounded-2xl border border-primary/30 bg-gradient-to-b from-primary/10 to-card p-10 text-center">
           <TrendingUp className="mx-auto h-8 w-8 text-primary" />
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">Automate your edge today.</h2>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Automate your edge today.</h2>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
             7-day Premium trial, no card required. Cancel anytime.
           </p>
-          <Link
-            to="/auth"
-            search={{ mode: "signup" } as never}
-            className="mt-6 inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"
-          >
-            Start free trial <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <Link
+              to="/auth"
+              search={{ mode: "signup" } as never}
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-7 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 hover:opacity-90"
+            >
+              Start free trial <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/pricing"
+              className="inline-flex h-11 items-center rounded-md border border-border/60 bg-accent px-7 text-base font-medium hover:bg-accent/80"
+            >
+              See pricing
+            </Link>
+          </div>
         </div>
       </section>
 

@@ -370,7 +370,7 @@ function AuthPage() {
                 placeholder="Full name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-md border border-border bg-transparent px-4 py-3 text-center text-base outline-none focus:border-primary"
+                className="w-full rounded-md border border-border bg-transparent px-4 py-3 text-base outline-none focus:border-primary"
               />
             </div>
           )}
@@ -382,7 +382,7 @@ function AuthPage() {
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-md border border-border bg-transparent px-4 py-3 text-center text-base outline-none focus:border-primary"
+              className="w-full rounded-md border border-border bg-transparent px-4 py-3 text-base outline-none focus:border-primary"
             />
           </div>
           <div>
@@ -394,7 +394,7 @@ function AuthPage() {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-md border border-border bg-transparent px-4 py-3 text-center text-base outline-none focus:border-primary"
+              className="w-full rounded-md border border-border bg-transparent px-4 py-3 text-base outline-none focus:border-primary"
             />
           </div>
 
@@ -420,11 +420,13 @@ function AuthPage() {
           </button>
         </form>
 
-        <div className="mt-5 text-center">
-          <button onClick={forgotPassword} className="text-sm text-muted-foreground hover:text-foreground">
-            Forgot Password?
-          </button>
-        </div>
+        {!isSignup && (
+          <div className="mt-5 text-center">
+            <button onClick={forgotPassword} className="text-sm text-muted-foreground hover:text-foreground">
+              Forgot Password?
+            </button>
+          </div>
+        )}
         <p className="mt-2 text-center text-sm">
           {isSignup ? "Already have an Account? " : "Don't have an Account? "}
           <button onClick={() => setIsSignup((v) => !v)} className="font-medium text-primary hover:underline">
@@ -473,7 +475,11 @@ function AuthPage() {
             </svg>
           </button>
         </div>
-        <p className="mt-8 text-center text-xs text-muted-foreground">Always verify</p>
+        <p className="mt-8 text-center text-xs text-muted-foreground">
+          By continuing you agree to our{" "}
+          <Link to="/terms" className="underline hover:text-foreground">Terms</Link> and{" "}
+          <Link to="/privacy" className="underline hover:text-foreground">Privacy Policy</Link>.
+        </p>
       </div>
 
       {/* Bot-less Telegram login — modern branded 2-step modal (no bot) */}

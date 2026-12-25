@@ -66,7 +66,7 @@
   --secondary: #141516; /* surface-2: hovered / raised */
   --secondary-foreground: #e6e8eb;
   --muted: #141516;
-  --muted-foreground: #8a8f98; /* 5.4:1 — AA for informational text */
+  --muted-foreground: #9aa0aa; /* ~5.5:1 — AA compliant for informational text */
   --accent: #141516; /* hover surface */
   --accent-foreground: #f7f8f8;
 
