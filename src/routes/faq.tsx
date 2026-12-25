@@ -84,7 +84,7 @@ const faqs = [
 
 function Page() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="theme-cornix min-h-screen bg-background text-foreground">
       <PublicNav />
 
       {/* Hero */}

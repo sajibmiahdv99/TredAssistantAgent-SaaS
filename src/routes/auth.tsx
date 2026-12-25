@@ -279,7 +279,7 @@ function AuthPage() {
 
   if (mfaFactorId) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="theme-cornix flex min-h-screen items-center justify-center bg-background px-4">
         <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8">
           <Link to="/" className="mb-6 flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
@@ -326,7 +326,7 @@ function AuthPage() {
   }
 
   if (isRecovery) return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="theme-cornix flex min-h-screen items-center justify-center bg-background px-4">
       <form onSubmit={updatePassword} className="w-full max-w-md space-y-5 rounded-2xl border border-border bg-card p-8">
         <h1 className="text-2xl font-semibold">Choose a new password</h1>
         <label className="block">New password
@@ -342,7 +342,7 @@ function AuthPage() {
   );
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="theme-cornix flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
         {/* Brand logo — top-left, like Cornix */}
         <Link to="/" className="flex items-center gap-2">
