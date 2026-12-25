@@ -127,6 +127,28 @@
   }
 }
 
+/* Cornix-style light marketing theme — applied by wrapping public landing content */
+.theme-cornix {
+  --background: #f7f9fc;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --secondary: #eef2f8;
+  --secondary-foreground: #0b1220;
+  --muted: #eef2f8;
+  --muted-foreground: #5b6676;
+  --accent: #edf2fb;
+  --accent-foreground: #0b1220;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --border: #e4e9f2;
+  --input: #cbd5e1;
+  --ring: #2563eb;
+  color-scheme: light;
+}
+
 /* Density helpers */
 @layer utilities {
   .hairline {

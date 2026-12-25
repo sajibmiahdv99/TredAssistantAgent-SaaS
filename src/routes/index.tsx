@@ -2,16 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   TrendingUp,
   ShieldCheck,
-  Radio,
   Zap,
-  Network,
   Activity,
-  FlaskConical,
-  BarChart3,
-  Users,
-  Clock,
   ArrowRight,
+  ArrowDown,
   Star,
+  Eye,
+  LineChart,
+  Lock,
+  Wallet,
+  Bot,
 } from "lucide-react";
 import { PublicNav, PublicFooter } from "@/components/PublicNav";
 
@@ -27,7 +27,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "AI TRED AGENT — Automated Crypto Signal Trading" },
       {
         property: "og:description",
-        content: "Auto-trade Telegram signals across your exchanges with built-in risk controls.",
+        content:
+          "Auto-trade Telegram signals across your exchanges with built-in risk controls.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -36,70 +37,91 @@ export const Route = createFileRoute("/")({
 });
 
 const stats = [
-  { v: "5 exchanges +", l: "MT5 / DEX ready" },
-  { v: "AI + regex", l: "signal parsing" },
-  { v: "Paper & live", l: "execution modes" },
-  { v: "Encrypted", l: "API keys at rest" },
+  { v: "6", l: "Top exchanges, one place" },
+  { v: "24/7", l: "Server-side automation" },
+  { v: "Free", l: "Paper trading, no card" },
+  { v: "AES", l: "Encrypted API keys" },
+];
+
+const workflows = [
+  {
+    n: "01",
+    t: "Signals Automation",
+    d: "Link Telegram signal channels or TradingView webhooks. Every signal is parsed, risk-checked, and executed — entries, SL, and TP1/2/3 — without you watching a screen.",
+    badge: "RUNNING",
+    badgeSub: "BTC/USDT · live",
+  },
+  {
+    n: "02",
+    t: "Paper Trading",
+    d: "Test the exact same execution stack risk-free. Paper mode fills simulated orders so you can validate settings before real capital moves.",
+    badge: "SIMULATED",
+    badgeSub: "no real funds",
+  },
+  {
+    n: "03",
+    t: "Backtesting",
+    d: "Replay any strategy against 90 days of Binance klines. Equity curve, max drawdown, and profit factor — before you commit a single order.",
+    badge: "90d",
+    badgeSub: "historical klines",
+  },
+  {
+    n: "04",
+    t: "Analytics & Heat Map",
+    d: "Per-channel PnL, symbol exposure heat map, and adaptive-multiplier attribution. See which sources actually make you money.",
+    badge: "LIVE",
+    badgeSub: "PnL by source",
+  },
 ];
 
 const features = [
   {
-    i: ShieldCheck,
-    t: "Adaptive Risk Engine",
-    d: "Per-trade %, daily loss, drawdown, cooldown, symbol caps, plus win/loss streak-aware sizing.",
+    i: Bot,
+    t: "Hybrid AI Signal Parser",
+    d: "Rules-plus-AI parsing extracts symbol, side, entry, SL and TP levels from any channel format — even messy free-text signals.",
   },
   {
-    i: Radio,
-    t: "Signal Intelligence",
-    d: "Hybrid rules-plus-AI parser extracts symbol, side, entry, SL, and TP1/2/3 from any channel.",
-  },
-  {
-    i: Network,
-    t: "Multi-Exchange",
-    d: "Binance and Bybit today, OKX/KuCoin/MEXC rolling out. Unified adapter architecture.",
+    i: TrendingUp,
+    t: "Complex Entries",
+    d: "Scale-in entries, partial take-profits, and concurrent SL/TP on the same balance — like a pro terminal, automated.",
   },
   {
     i: Activity,
-    t: "Real-time Monitoring",
-    d: "Server-side TP/SL, trailing stops, and timeout exits — never miss a fill because your laptop was closed.",
+    t: "Trailing Features",
+    d: "Server-side trailing stops and timeout exits follow the market for you. Your laptop can stay closed.",
   },
   {
-    i: FlaskConical,
-    t: "Backtesting Engine",
-    d: "Replay any strategy against 90 days of Binance klines. Equity curve, max drawdown, profit factor.",
+    i: Wallet,
+    t: "Multi-Exchange",
+    d: "Binance, Bybit, OKX, KuCoin, MEXC and MT5/DEX bridge — one unified adapter, one risk engine, one dashboard.",
   },
   {
-    i: BarChart3,
-    t: "Analytics & Heat Map",
-    d: "Per-channel PnL, symbol exposure heat map, adaptive multiplier attribution.",
+    i: Lock,
+    t: "Safe & Secure",
+    d: "Keys encrypted at rest, withdrawal permissions rejected on validation, full audit log. Funds never leave your exchange.",
   },
   {
-    i: Users,
-    t: "Kill-Switch & Alerts",
-    d: "One-tap kill-switch halts new orders instantly. Fill, error and anomaly alerts by email or Telegram.",
-  },
-  {
-    i: Clock,
-    t: "24/7 Automation",
-    d: "Cron-driven workers process orders, sync balances, and detect anomalies around the clock.",
+    i: Eye,
+    t: "Track Performance",
+    d: "Real-time fills via WebSocket, balance sync, anomaly detection, and kill-switch. Complete visibility, around the clock.",
   },
 ];
 
 const steps = [
   {
     n: "01",
-    t: "Connect an exchange",
-    d: "Add a read/trade-only API key. Withdrawal permission is rejected on validation.",
+    t: "Connect your exchange",
+    d: "Add a read/trade-only API key. Withdrawal permission is rejected automatically on validation.",
   },
   {
     n: "02",
-    t: "Subscribe to signals",
-    d: "Link your Telegram channels or use platform-managed sources. Set per-channel risk overrides.",
+    t: "Pick your signal channels",
+    d: "Link the Telegram channels you already trade with — or platform sources. Set per-channel risk overrides.",
   },
   {
     n: "03",
-    t: "Let AI TRED AGENT trade",
-    d: "The risk engine sizes every order, the executor places it, and the monitor manages exits.",
+    t: "AI TRED AGENT trades for you",
+    d: "The risk engine sizes every order, the executor places it, and the monitor manages your exits. 24/7.",
   },
 ];
 
@@ -125,66 +147,69 @@ const testimonials = [
 
 function Landing() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="theme-cornix min-h-screen bg-background text-foreground">
       <PublicNav />
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.15),transparent_60%)]" />
-        <div className="mx-auto max-w-7xl px-6 pt-20 pb-14 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-            <Zap className="h-3 w-3" /> Early access — free paper trading
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-accent via-background to-background" />
+        <div className="absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.12),transparent_70%)]" />
+        <div className="mx-auto max-w-7xl px-6 pt-16 pb-12 text-center md:pt-24">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-primary">
+            <Zap className="h-3 w-3" /> 14-day Premium trial · no credit card required
           </span>
-          <h1 className="mx-auto mt-6 max-w-4xl text-5xl font-semibold leading-[1.1] tracking-tight md:text-6xl">
-            Automate your <span className="text-primary">signal trading</span> with risk you
-            control.
+          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-semibold leading-[1.1] tracking-tight md:text-6xl">
+            Automated crypto signal trading for{" "}
+            <span className="text-primary">everyone</span>.
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-muted-foreground">
-            AI TRED AGENT parses Telegram trading signals, enforces your risk rules, and executes across
-            your exchange accounts — all in one workstation.
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+            Build and monitor automated trading from your Telegram signal channels — with
+            adaptive risk controls, backtesting, and 24/7 execution across your own exchange
+            accounts.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               to="/auth"
               search={{ mode: "signup" } as never}
-              className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-7 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 hover:opacity-90"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:opacity-90"
             >
               Start free trial <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/pricing"
-              className="inline-flex h-11 items-center rounded-md border border-border/60 bg-accent px-7 text-base font-medium hover:bg-accent/80"
+              className="inline-flex h-12 items-center rounded-full border border-border bg-card px-8 text-base font-medium text-foreground shadow-sm transition hover:border-primary/40"
             >
               See pricing
             </Link>
           </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            Paper trading free forever · cancel anytime
+          </p>
         </div>
 
-        {/* Stats bar */}
+        {/* Trust stats */}
         <div className="mx-auto max-w-5xl px-6 pb-16">
-          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card/60 p-6 backdrop-blur md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-border bg-card p-8 shadow-sm md:grid-cols-4">
             {stats.map((s) => (
               <div key={s.l} className="text-center">
                 <div className="text-3xl font-semibold text-primary">{s.v}</div>
-                <div className="mt-1 text-xs uppercase tracking-wider text-muted-foreground">
-                  {s.l}
-                </div>
+                <div className="mt-1 text-xs text-muted-foreground">{s.l}</div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Exchange logos strip */}
-      <section className="mx-auto max-w-7xl px-6 pb-16">
-        <p className="text-center text-xs uppercase tracking-widest text-muted-foreground">
-          Trades on the venues you already use
+      {/* Exchanges strip */}
+      <section className="mx-auto max-w-7xl px-6 pb-20">
+        <p className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          Trade on the top crypto exchanges — in one place
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {exchanges.map((e) => (
             <div
               key={e}
-              className="rounded-full border border-border/60 bg-card px-5 py-2 text-sm font-semibold text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
+              className="rounded-full border border-border bg-card px-6 py-2.5 text-sm font-semibold text-foreground/80 shadow-sm transition hover:border-primary/40 hover:text-primary"
             >
               {e}
             </div>
@@ -192,65 +217,149 @@ function Landing() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="mx-auto max-w-7xl px-6 pb-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
-            Everything you need to run signals safely.
-          </h2>
-          <p className="mt-3 text-muted-foreground">Eight core systems, one workstation.</p>
-        </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((f) => (
-            <div
-              key={f.t}
-              className="rounded-xl border border-border bg-card p-6 transition hover:border-primary/40"
-            >
-              <f.i className="h-6 w-6 text-primary" />
-              <h3 className="mt-3 text-lg font-semibold">{f.t}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{f.d}</p>
-            </div>
-          ))}
+      {/* Choose your workflow */}
+      <section className="border-y border-border bg-card/50 py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Choose your workflow
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
+              Automate the parts of trading that fit your strategy.
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Four automation workflows in one platform. Start with paper trading, go live
+              when you're ready — on your schedule.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {workflows.map((w) => (
+              <div
+                key={w.n}
+                className="rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:border-primary/40 hover:shadow-md"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold tracking-widest text-muted-foreground">
+                    {w.n}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-[11px] font-medium text-success">
+                    <span className="h-1.5 w-1.5 rounded-full bg-success" />
+                    {w.badge}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-lg font-semibold">{w.t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{w.d}</p>
+                <div className="mt-4 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+                  <LineChart className="h-3 w-3" /> {w.badgeSub}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="mx-auto max-w-7xl px-6 pb-24">
+      {/* Signals flow */}
+      <section id="how-it-works" className="mx-auto max-w-7xl px-6 py-20">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">How it works</h2>
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+            Signals automation
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
+            Automatically trade expert signals.
+          </h2>
           <p className="mt-3 text-muted-foreground">
-            Three steps from sign-up to first automated trade.
+            Follow the channels you trust and automate execution with settings you control.
           </p>
         </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+
+        <div className="mx-auto mt-12 grid max-w-5xl gap-5 md:grid-cols-3">
           {steps.map((s) => (
-            <div key={s.n} className="relative rounded-2xl border border-border bg-card p-8">
-              <div className="text-xs font-semibold tracking-widest text-primary">STEP {s.n}</div>
-              <h3 className="mt-3 text-lg font-semibold">{s.t}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{s.d}</p>
+            <div
+              key={s.n}
+              className="rounded-2xl border border-border bg-card p-7 shadow-sm transition hover:border-primary/40 hover:shadow-md"
+            >
+              <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+                {s.n}
+              </div>
+              <h3 className="mt-4 text-lg font-semibold">{s.t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.d}</p>
             </div>
           ))}
+        </div>
+
+        {/* Flow diagram */}
+        <div className="mx-auto mt-12 flex max-w-xl flex-col items-center gap-1 text-sm">
+          <div className="w-full rounded-xl border border-border bg-card px-6 py-3 text-center font-medium shadow-sm">
+            Signal channels (Telegram / TradingView)
+          </div>
+          <ArrowDown className="my-1 h-4 w-4 text-muted-foreground" />
+          <div className="w-full rounded-xl border border-primary/40 bg-primary/10 px-6 py-3 text-center font-semibold text-primary shadow-sm">
+            AI TRED AGENT — parse → risk-check → execute
+          </div>
+          <ArrowDown className="my-1 h-4 w-4 text-muted-foreground" />
+          <div className="w-full rounded-xl border border-border bg-card px-6 py-3 text-center font-medium shadow-sm">
+            Your exchange accounts — funds never leave your venue
+          </div>
+        </div>
+      </section>
+
+      {/* Feature suite */}
+      <section className="border-y border-border bg-card/50 py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              Simplified complexity
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
+              A suite of features that trades so you don't have to.
+            </h2>
+          </div>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((f) => (
+              <div
+                key={f.t}
+                className="rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:border-primary/40 hover:shadow-md"
+              >
+                <div className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10">
+                  <f.i className="h-5 w-5 text-primary" />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold">{f.t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.d}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <Link
+              to="/faq"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-7 text-sm font-medium shadow-sm transition hover:border-primary/40"
+            >
+              Explore the FAQ <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* Testimonials */}
-      <section className="mx-auto max-w-7xl px-6 pb-24">
+      <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">
             Trusted by traders who ship.
           </h2>
         </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
           {testimonials.map((t) => (
-            <div key={t.name} className="rounded-2xl border border-border bg-card p-6">
-              <div className="flex gap-1 text-primary">
+            <div
+              key={t.name}
+              className="rounded-2xl border border-border bg-card p-6 shadow-sm"
+            >
+              <div className="flex gap-1 text-warning">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star key={i} className="h-4 w-4 fill-current" />
                 ))}
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-foreground/90">"{t.text}"</p>
+              <p className="mt-4 text-sm leading-relaxed text-foreground/80">"{t.text}"</p>
               <div className="mt-6 flex items-center gap-3">
-                <div className="grid h-9 w-9 place-items-center rounded-full bg-primary/20 text-sm font-semibold text-primary">
+                <div className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
                   {t.name[0]}
                 </div>
                 <div>
@@ -265,23 +374,26 @@ function Landing() {
 
       {/* CTA */}
       <section className="mx-auto max-w-4xl px-6 pb-24">
-        <div className="rounded-2xl border border-primary/30 bg-gradient-to-b from-primary/10 to-card p-10 text-center">
-          <TrendingUp className="mx-auto h-8 w-8 text-primary" />
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">Automate your edge today.</h2>
+        <div className="rounded-3xl border border-primary/20 bg-gradient-to-b from-primary/10 via-accent to-card p-10 text-center shadow-sm md:p-14">
+          <ShieldCheck className="mx-auto h-10 w-10 text-primary" />
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">
+            Automate your edge today.
+          </h2>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            7-day Premium trial, no card required. Cancel anytime.
+            14-day Premium trial, no card required. Paper trading free forever. Cancel
+            anytime.
           </p>
-          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
               to="/auth"
               search={{ mode: "signup" } as never}
-              className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-7 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 hover:opacity-90"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition hover:opacity-90"
             >
               Start free trial <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/pricing"
-              className="inline-flex h-11 items-center rounded-md border border-border/60 bg-accent px-7 text-base font-medium hover:bg-accent/80"
+              className="inline-flex h-12 items-center rounded-full border border-border bg-card px-8 text-base font-medium shadow-sm transition hover:border-primary/40"
             >
               See pricing
             </Link>
